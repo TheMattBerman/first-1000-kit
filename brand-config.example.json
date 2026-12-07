@@ -5,72 +5,47 @@
     "website": "https://yoursite.com",
     "value_prop": "One sentence: what problem you solve and for whom"
   },
-  
-  "icp": {
-    "target_titles": [
-      "VP Marketing",
-      "Head of Growth",
-      "CMO",
-      "Founder",
-      "CEO"
-    ],
-    "target_industries": [
-      "SaaS",
-      "E-commerce",
-      "Technology",
-      "Marketing Agency"
-    ],
-    "company_size": {
-      "min": 10,
-      "max": 500,
-      "ideal": "50-200 employees"
-    },
-    "keywords": [
-      "AI",
-      "automation",
-      "marketing",
-      "growth"
-    ],
-    "exclude_titles": [
-      "Student",
-      "Intern",
-      "Looking for work",
-      "Open to opportunities"
-    ],
-    "exclude_companies": [
-      "Unemployed",
-      "Freelance"
-    ]
+
+  "sender": {
+    "name": "REPLACE_ME: your name",
+    "title": "Your Title",
+    "company": "REPLACE_ME: your company",
+    "postal_address": "REPLACE_ME: street, city, state/region, ZIP, country",
+    "reply_to": "you@your-sending-domain.com",
+    "unsubscribe_text": "Not relevant? Reply 'no' and I won't email again."
   },
-  
+
+  "claims_allowlist": [],
+
+  "icp": {
+    "target_titles": ["VP Marketing", "Head of Growth", "CMO", "Founder", "CEO"],
+    "target_industries": ["SaaS", "E-commerce", "Technology", "Marketing Agency"],
+    "company_size": { "min": 10, "max": 500 },
+    "keywords": ["AI", "automation", "marketing", "growth"],
+    "exclude_titles": ["Student", "Intern", "Looking for work", "Open to work", "Open to opportunities"],
+    "exclude_companies": ["Unemployed", "Freelance"]
+  },
+
   "outreach": {
-    "sender_name": "Your Name",
-    "sender_title": "Your Title",
     "tone": "professional but conversational",
-    "cta": "book a call",
+    "cta_question": "Worth a short conversation?",
+    "subject_template": "question about {company}",
     "calendar_link": "https://calendly.com/you",
     "pain_points": [
       "Pain point 1 your product solves",
       "Pain point 2 your product solves"
     ],
-    "proof_points": [
-      "Social proof or result you can reference",
-      "Another proof point"
-    ]
+    "proof_points": []
   },
-  
+
+  "exclude_regions": ["EU", "EEA", "UK", "CH", "CA"],
+  "retention_days": 30,
+
   "linkedin_mining": {
-    "topics": [
-      "AI marketing automation",
-      "growth hacking",
-      "marketing AI tools"
-    ],
-    "influencers_to_monitor": [
-      "influencer_handle_1",
-      "influencer_handle_2"
-    ],
-    "competitors": [
-      "competitor_handle_1"
-    ]
-  }
+    "topics": ["AI marketing automation", "growth marketing"],
+    "influencers_to_monitor": ["https://www.linkedin.com/in/example-profile/"]
+  },
+
+  "competitors": ["Competitor One", "Competitor Two"],
+  "max_prospect_lookups": 10
 }
