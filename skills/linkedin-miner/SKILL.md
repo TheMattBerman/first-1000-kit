@@ -1,120 +1,38 @@
 ---
 name: linkedin-miner
-description: Mine LinkedIn posts for engaged prospects using Fresh LinkedIn Data API (RapidAPI). Scrapes posts by keyword/influencer and extracts engagers (commenters + reactors) with profile data.
+description: "Opt-in lead source. Find people who commented on recent LinkedIn posts about a topic (or on one person's posts) via a third-party LinkedIn data provider on RapidAPI. Use only when the user explicitly asks to mine LinkedIn engagement and has accepted the terms risk; the default sources are lead-import and icp-prospector. Commenters only. Spends provider credits and conflicts with LinkedIn's terms, so it needs the user's informed approval."
 ---
 
 # LinkedIn Miner
 
-Mine LinkedIn engagement to find warm prospects. People who engage with niche content are already interested in the topic — they're warm leads.
+Collects the people who **commented** on recent posts in a niche. A thoughtful comment is a stronger intent signal than a job title. Reactions ("likes") are never collected.
 
-## What It Does
+## Read this first: terms and risk
 
-1. Searches LinkedIn posts by keyword OR scrapes influencer's posts
-2. Extracts all engagers (commenters + reactors)
-3. Returns profile data: name, headline, LinkedIn URL
-4. Prioritizes commenters (higher intent than likers)
+This skill uses an unofficial, third-party LinkedIn data API. Automated collection of LinkedIn data conflicts with LinkedIn's User Agreement, LinkedIn litigates against scrapers, and providers can disappear (Proxycurl shut down in 2025 after being sued). The provider's current status has not been verified for this release (see `docs/live-smoke.md`). Never use tools that need your own LinkedIn session cookies: they put your account at risk. Whether to use this source is the user's decision. This is not legal advice.
 
-## API: Fresh LinkedIn Data (RapidAPI)
+## Gates
 
-Uses Matt's existing RapidAPI subscription — no additional costs.
-
-**Endpoints Used:**
-| Endpoint | Purpose | Credits |
-|----------|---------|---------|
-| POST /search-posts | Find posts by keyword | 2/call |
-| GET /get-profile-posts | Get influencer's posts | 2/call |
-| GET /get-post-comments | Extract commenters | (included) |
-| GET /get-post-reactions | Extract reactors | (included) |
+- Off by default. Tell the user about the terms risk above, and get their OK to use this source. Live runs need `--linkedin-opt-in` (or `F1K_LINKEDIN_OPT_IN=1`); without it `--live` exits 3. Never add the flag on your own.
+- Prefer `lead-import` (the user's own list) or `icp-prospector` first.
+- Run without `--live` first and show the estimate (1 post lookup + up to N comment pulls). Run `--live` only after a yes.
 
 ## Invocation
 
 ```bash
-# Search by keyword
-./scripts/mine.sh "AI marketing automation" 10
-
-# Scrape influencer's posts (use LinkedIn URN)
-./scripts/mine.sh --influencer "ACoAABOPHB8BM6..." 5
-
-# Output to file
-./scripts/mine.sh "SaaS growth" 20 > leads.json
+# estimate only
+./skills/linkedin-miner/scripts/mine.sh "AI marketing automation" 10
+# after approval
+./skills/linkedin-miner/scripts/mine.sh "AI marketing automation" 10 --live --linkedin-opt-in --out output/<run>/01-leads.json
+# one person's recent posts (profile URL or public id, not a URN)
+./skills/linkedin-miner/scripts/mine.sh --influencer jane-doe 5 --live --linkedin-opt-in --out output/<run>/01-leads.json
 ```
 
-## Arguments
+Options: `--date-posted past-24h|past-week|past-month` (default `past-week`).
 
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `<query>` | Search keyword/topic | Required |
-| `--influencer` | LinkedIn URN to scrape posts from | None |
-| `<max_posts>` | Max posts to process | 10 |
+## Inputs / Outputs
 
-## Setup
+- In: topic or `--influencer`, max posts (1–100, default 10). Env: `RAPIDAPI_KEY`, optional `F1K_RAPIDAPI_HOST`.
+- Out: `{meta:{source:"linkedin", query, posts_processed, commenters, unique_leads}, leads:[{name, first_name, last_name, headline, linkedin_url, engagement_type:"comment", engagement_text (≤280 chars), post_url, intent_score}]}`. Deduped by profile URL.
 
-### Environment Variables
-```bash
-export RAPIDAPI_KEY="YOUR_RAPIDAPI_KEY_HERE"
-```
-
-### Dependencies
-- `curl` (for API calls)
-- `jq` (for JSON parsing)
-
-## Output Format
-
-```json
-{
-  "meta": {
-    "query": "AI marketing automation",
-    "posts_processed": 10,
-    "total_engagers": 156,
-    "commenters": 32,
-    "reactors": 124,
-    "scraped_at": "2026-02-14T15:00:00Z"
-  },
-  "leads": [
-    {
-      "name": "Jane Doe",
-      "headline": "VP Marketing at Acme Corp",
-      "linkedin_url": "https://linkedin.com/in/janedoe",
-      "linkedin_urn": "ACoAABOPHB8BM6...",
-      "engagement_type": "comment",
-      "engagement_text": "Great insights on automation!",
-      "post_url": "https://linkedin.com/feed/update/...",
-      "intent_score": 8
-    }
-  ]
-}
-```
-
-## Intent Scoring
-
-| Score | Engagement Type |
-|-------|-----------------|
-| 10 | Detailed comment with question |
-| 8 | Comment with insight/agreement |
-| 6 | Simple comment ("Great post!") |
-| 4 | Reaction (like, celebrate, etc.) |
-
-## Pipeline Flow
-
-```
-linkedin-miner → lead-enricher → email-verifier → icp-scorer → outreach-writer → instantly-loader
-```
-
-## Credit Costs
-
-| Action | Credits |
-|--------|---------|
-| Search 10 posts | 2 |
-| Get comments (per post) | ~0 (bundled) |
-| Get reactions (per post) | ~0 (bundled) |
-| **Total for 10 posts** | ~2-4 credits |
-
-## Example Workflow
-
-```bash
-# Morning routine: Mine fresh engagers
-./scripts/mine.sh "AI for agencies" 20 > today_leads.json
-
-# Mine from competitor's audience
-./scripts/mine.sh --influencer "ACoAAcompetitor123" 10 > competitor_leads.json
-```
+Next: `lead-enricher` (profile, then email).

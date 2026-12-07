@@ -1,15 +1,6 @@
-#!/bin/bash
-# instantly-loader/scripts/campaigns.sh
-# List Instantly.ai campaigns
-
-set -e
-
-INSTANTLY_API_KEY="${INSTANTLY_API_KEY:-}"
-
-if [[ -z "$INSTANTLY_API_KEY" ]]; then
-  echo "Error: INSTANTLY_API_KEY not set" >&2
-  exit 1
-fi
-
-curl -s "https://api.instantly.ai/api/v1/campaign/list?api_key=$INSTANTLY_API_KEY" | \
-  jq '[.[] | {id, name, status, daily_limit: .daily_contact_limit}]'
+#!/usr/bin/env bash
+# instantly-loader: list Instantly v2 campaigns (read-only).
+# Thin wrapper: logic lives in lib/campaigns.mjs (Node >= 20, stdlib only). Run with --help for usage.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+exec node "$ROOT/lib/campaigns.mjs" "$@"

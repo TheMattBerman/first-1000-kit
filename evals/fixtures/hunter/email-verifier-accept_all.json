@@ -1,0 +1,20 @@
+{
+  "data": {
+    "status": "accept_all",
+    "result": "risky",
+    "score": 50,
+    "email": "x@example.test",
+    "regexp": true,
+    "gibberish": false,
+    "disposable": false,
+    "webmail": false,
+    "mx_records": true,
+    "smtp_server": true,
+    "smtp_check": false,
+    "accept_all": true,
+    "block": false
+  },
+  "meta": {
+    "params": {}
+  }
+}

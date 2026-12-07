@@ -1,0 +1,9 @@
+Full Name,Work Email,Job Title,Company Name,Website,Employees,Industry,Country,LinkedIn,Favorite Color,Notes,Source URL
+Jane Doe,,VP Marketing,Acme Analytics,https://www.acme-analytics.io/,45,SaaS,US,https://www.linkedin.com/in/jane-doe,blue,,https://acme-analytics.io/team
+Raj Patel,raj@growthloop.io,Head of Growth,"GrowthLoop, Inc.",growthloop.io,120,E-commerce,US,,green,"Spoke at a ""growth"" meetup
+asked about AI attribution",https://growthloop.io/about
+Opted Out,opted.out@acme-analytics.io,CMO,Acme Analytics,acme-analytics.io,45,SaaS,US,,,,https://acme-analytics.io/team
+Raj Patel,RAJ@growthloop.io,Head of Growth,GrowthLoop,growthloop.io,120,E-commerce,US,,,,https://growthloop.io/about
+Lena Mueller,lena@datenwerk.de,CMO,Datenwerk,datenwerk.de,80,SaaS,Germany,,,,https://datenwerk.de/team
+,,Founder,Nameless Co,nameless.example,20,SaaS,US,,,,
+Sam Lee,sam@studentco.io,Student,StudentCo,studentco.io,15,SaaS,US,,,,

@@ -1,0 +1,49 @@
+{
+  "collected_at": "__DAYS_AGO_1__T12:00:00Z",
+  "incomplete": true,
+  "rivals": [
+    {
+      "name": "Rival Reports",
+      "ads_sampled": 12,
+      "longest_running_days": 210,
+      "recurring_hooks": [
+        "Stop building slides on Monday"
+      ],
+      "offers_seen": [
+        "14-day trial"
+      ],
+      "pains_addressed": [
+        "manual weekly reporting"
+      ],
+      "sample_ad_links": [
+        "https://www.facebook.com/ads/library/?id=111"
+      ]
+    },
+    {
+      "name": "DashCo",
+      "ads_sampled": 5,
+      "longest_running_days": 45,
+      "recurring_hooks": [
+        "One dashboard for every channel"
+      ],
+      "offers_seen": [],
+      "pains_addressed": [
+        "scattered channel data"
+      ],
+      "sample_ad_links": []
+    }
+  ],
+  "prospect_signals": [
+    {
+      "lead_key": "raj.patel@brightloop.co",
+      "signals": [
+        {
+          "type": "ads",
+          "evidence": "Brightloop has run Meta ads continuously for 130+ days",
+          "source_url": "https://www.facebook.com/ads/library/?id=222",
+          "date": "__DAYS_AGO_2__"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "brand": {
+    "name": "Ledgerly",
+    "product": "Reporting automation for marketing teams",
+    "website": "https://ledgerly.example",
+    "value_prop": "Ledgerly turns weekly marketing reporting into a five-minute review"
+  },
+  "sender": {
+    "name": "Jordan Lee",
+    "title": "Founder",
+    "company": "Ledgerly Inc.",
+    "postal_address": "500 Market Street, Suite 12, San Francisco, CA 94105, USA",
+    "reply_to": "jordan@mail.ledgerly.example",
+    "unsubscribe_text": "Not relevant? Reply 'no' and I won't email again."
+  },
+  "claims_allowlist": [
+    "Customers cut weekly reporting time by 40%"
+  ],
+  "icp": {
+    "target_titles": [
+      "VP Marketing",
+      "Head of Growth",
+      "Founder",
+      "CMO"
+    ],
+    "target_industries": [
+      "SaaS",
+      "E-commerce"
+    ],
+    "company_size": {
+      "min": 10,
+      "max": 500
+    },
+    "keywords": [
+      "AI",
+      "automation",
+      "marketing",
+      "growth",
+      "analytics"
+    ],
+    "exclude_titles": [
+      "Student",
+      "Intern",
+      "Open to work"
+    ],
+    "exclude_companies": [
+      "Freelance"
+    ]
+  },
+  "outreach": {
+    "tone": "plain",
+    "cta_question": "Worth a short conversation?",
+    "subject_template": "question about {company}",
+    "pain_points": [
+      "Weekly reporting eating a day of the growth team"
+    ],
+    "proof_points": []
+  },
+  "exclude_regions": [
+    "EU",
+    "EEA",
+    "UK",
+    "CH",
+    "CA"
+  ],
+  "retention_days": 30,
+  "competitors": [
+    "Rival Reports",
+    "DashCo"
+  ],
+  "max_prospect_lookups": 3
+}

@@ -1,0 +1,19 @@
+{
+  "data": {
+    "first_name": "x",
+    "last_name": "y",
+    "email": "x.y@example.test",
+    "score": 92,
+    "domain": "example.test",
+    "accept_all": false,
+    "position": null,
+    "company": null,
+    "verification": {
+      "date": "__DAYS_AGO_3__",
+      "status": "valid"
+    }
+  },
+  "meta": {
+    "params": {}
+  }
+}

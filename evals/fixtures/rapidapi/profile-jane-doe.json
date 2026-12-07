@@ -1,0 +1,25 @@
+{
+  "data": {
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "full_name": "Jane Doe",
+    "job_title": "VP Marketing",
+    "headline": "VP Marketing at Acme Analytics | AI + growth",
+    "company": "Acme Analytics",
+    "company_domain": "acme-analytics.io",
+    "company_employee_range": "51-200",
+    "company_industry": "SaaS",
+    "location": "San Francisco, CA",
+    "experiences": [
+      {
+        "title": "Director",
+        "company": "Old Co"
+      }
+    ],
+    "skills": [
+      "SQL"
+    ],
+    "email": "jane.personal@gmail.com"
+  },
+  "message": "ok"
+}

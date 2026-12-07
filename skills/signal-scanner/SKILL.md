@@ -1,74 +1,48 @@
 ---
 name: signal-scanner
-description: Scan A-tier leads for buying signals using Perplexity deep research. Checks for funding, hiring, press, and growth indicators to prioritize the hottest prospects.
+description: "Research A-tier leads for recent, sourced buying signals (funding, hiring, launches, expansion, ads) and fold them into the ICP score and a priority. Use when the user asks which leads to contact first, or for buying signals on scored leads. Default is the agent's own web research (no key); an optional headless Perplexity Agent API path spends credits and needs approval."
 ---
 
 # Signal Scanner
 
-Deep research on A-tier leads to find buying signals before outreach.
+A signal counts only if it has a **source URL** and a **date within 180 days**. Keyword-matching a model's prose is not a signal.
 
-## What It Does
+## Default: agent-side research
 
-For each A-tier lead, queries Perplexity to check:
-1. **Funding** — Recent raises, investor announcements
-2. **Hiring** — Job postings for marketing/growth/sales roles
-3. **Press** — Product launches, partnerships, news mentions
-4. **Growth** — Revenue milestones, expansion, new markets
+For each A-tier lead in `05-scored.json` (cap 10 unless the user says otherwise):
 
-Leads with signals get flagged as "Priority 1" — reach out first.
+1. Use your own web search/fetch tools on the company (site, newsroom, job board, reputable press).
+2. Record only what a page you opened actually says. No URL, no signal. Never guess dates.
+3. Write `output/<run>/signals.json`:
 
-## Why This Matters
-
-An A-tier lead with recent funding is 10x more likely to buy than one without. They have budget, they're growing, and they're actively investing.
-
-This step separates "good fit" from "good fit with money."
-
-## Invocation
-
-```bash
-# Scan A-tier leads from scored output
-./scripts/scan.sh scored.json > signaled.json
-
-# Scan specific leads
-echo '{"leads": [...]}' | ./scripts/scan.sh > signaled.json
+```json
+{"results":[{"lead_key":"jane.doe@acme.io","signals":[
+  {"type":"funding","evidence":"Raised a $4M seed led by …","source_url":"https://…","date":"2026-11-02"}
+]}]}
 ```
 
-## Setup
+`type` is one of `funding | hiring | launch | expansion | ads`. `lead_key` is the lead's email (or `linkedin_url`, or `name|company`).
 
-### Environment Variables
-```bash
-export PERPLEXITY_API_KEY="pplx-..."
-```
-
-Get your key at: https://perplexity.ai → Settings → API
-
-## Signal Scoring
-
-| Signals Found | Priority | Action |
-|---------------|----------|--------|
-| 3-4 signals | **Priority 1** | Reach out immediately, heavy personalization |
-| 2 signals | **Priority 2** | High priority sequence |
-| 1 signal | **Priority 3** | Standard A-tier sequence |
-| 0 signals | A-tier | Still good, no urgency boost |
-
-## Cost
-
-- ~$0.05-0.10 per lead (Perplexity API)
-- Only runs on A-tier leads (typically 10-15% of pipeline)
-- 50 leads mined → ~5-8 A-tier → ~$0.50 total
-
-## Usage in Pipeline
+4. Merge and re-score:
 
 ```bash
-# Full pipeline with signal scanning
-./linkedin-miner/scripts/mine.sh "DTC ad costs" 20 > raw.json
-./lead-enricher/scripts/enrich.sh raw.json > enriched.json
-./icp-scorer/scripts/score.sh enriched.json > scored.json
-
-# Extract A-tier and scan for signals
-cat scored.json | jq '{leads: [.leads[] | select(.tier == "A")]}' | \
-  ./signal-scanner/scripts/scan.sh > priority.json
-
-# Priority 1 leads get immediate outreach
-cat priority.json | jq '.leads | map(select(.priority == 1))'
+./skills/signal-scanner/scripts/score-signals.sh output/<run>/05-scored.json --signals output/<run>/signals.json --out output/<run>/05-scored.json
 ```
+
+Priority: 1 = 3+ counted signals, 2 = two, 3 = one, 0 = none. Signals that don't count stay on the lead with `not_counted` and the reason.
+
+## Optional: headless (Perplexity Agent API)
+
+```bash
+./skills/signal-scanner/scripts/research-headless.sh output/<run>/05-scored.json --tiers A --max 10            # estimate
+./skills/signal-scanner/scripts/research-headless.sh output/<run>/05-scored.json --tiers A --max 10 --live --out output/<run>/signals.json
+```
+
+Calls `POST /v1/agent` with `effort: "fast"` per lead and parses the `output` array (message text + search results). Needs `PERPLEXITY_API_KEY`. The old Sonar chat-completions path is retired.
+
+## Gates
+
+- Agent-side research: no spend, but keep it to the A tier unless asked.
+- Headless: dry run first, show the call count, `--live` after a yes.
+
+Ads signals for consumer-facing prospects can also come from the optional `competitor-ads` skill.

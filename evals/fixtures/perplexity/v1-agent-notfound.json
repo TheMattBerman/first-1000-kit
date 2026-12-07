@@ -1,0 +1,25 @@
+{
+  "id": "resp_1",
+  "object": "response",
+  "status": "completed",
+  "model": "mock",
+  "output": [
+    {
+      "type": "search_results",
+      "results": []
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "id": "msg_1",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "## Funding\nNot found.\n## Hiring\nNot found.\n## Launch\nNot found.\n## Growth\nNot found.\n\n{\"signals\": []}",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+}

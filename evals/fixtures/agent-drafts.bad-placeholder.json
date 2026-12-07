@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "generator": "agent",
+    "config_path": "evals/fixtures/brand-config.test.json",
+    "sender_name": "Jordan Lee",
+    "created_at": "2026-12-07T00:00:00Z"
+  },
+  "drafts": [
+    {
+      "lead": {
+        "name": "Jane Doe",
+        "first_name": "Jane",
+        "email": "jane.doe@acme-analytics.io",
+        "company": "Acme Analytics",
+        "tier": "A",
+        "icp_score": 90,
+        "safe_to_send": true,
+        "engagement_text": "We moved our weekly reporting to an automation pipeline last quarter and the biggest win was not time saved, it was that the growth team finally trusted the numbers enough to act on them. Marketing reviews got shorter and sharper."
+      },
+      "source": "agent",
+      "sender_name": "Jordan Lee",
+      "sequence": [
+        {
+          "step": 1,
+          "delay_days": 0,
+          "subject": "trusting the weekly numbers",
+          "body": "Hi {{first_name}},\n\nYour point that the real win was the growth team \"finally trusted the numbers\" stuck with me.\n\nThat is the problem Ledgerly works on: it turns weekly marketing reporting into a five-minute review. Customers cut weekly reporting time by 40%.\n\nWorth a short conversation?\n\nJordan Lee\nFounder, Ledgerly Inc.\n500 Market Street, Suite 12, San Francisco, CA 94105, USA\n\nNot relevant? Reply 'no' and I won't email again."
+        },
+        {
+          "step": 2,
+          "delay_days": 3,
+          "subject": "",
+          "body": "Hi Jane,\n\nHappy to send a two-page overview instead of a call if that's easier.\n\nJordan Lee\nFounder, Ledgerly Inc.\n500 Market Street, Suite 12, San Francisco, CA 94105, USA\n\nNot relevant? Reply 'no' and I won't email again."
+        },
+        {
+          "step": 3,
+          "delay_days": 7,
+          "subject": "",
+          "body": "Hi Jane,\n\nI'll close the loop here. If timing is better later, just reply.\n\nJordan Lee\nFounder, Ledgerly Inc.\n500 Market Street, Suite 12, San Francisco, CA 94105, USA\n\nNot relevant? Reply 'no' and I won't email again."
+        }
+      ]
+    },
+    {
+      "lead": {
+        "name": "Raj Patel",
+        "first_name": "Raj",
+        "email": "raj.patel@brightloop.co",
+        "company": "Brightloop",
+        "tier": "B",
+        "icp_score": 78,
+        "safe_to_send": true,
+        "engagement_text": "Curious how you handled attribution across channels here."
+      },
+      "source": "agent",
+      "sender_name": "Jordan Lee",
+      "sequence": [
+        {
+          "step": 1,
+          "delay_days": 0,
+          "subject": "attribution across channels",
+          "body": "Hi Raj,\n\nYou asked how attribution across channels gets handled in automated reporting. Short version: we keep the channel mapping in one place so the weekly numbers agree.\n\nWorth a short conversation?\n\nJordan Lee\nFounder, Ledgerly Inc.\n500 Market Street, Suite 12, San Francisco, CA 94105, USA\n\nNot relevant? Reply 'no' and I won't email again."
+        },
+        {
+          "step": 2,
+          "delay_days": 3,
+          "subject": "",
+          "body": "Hi Raj,\n\nFollowing up in case the attribution note was useful.\n\nJordan Lee\nFounder, Ledgerly Inc.\n500 Market Street, Suite 12, San Francisco, CA 94105, USA\n\nNot relevant? Reply 'no' and I won't email again."
+        }
+      ]
+    }
+  ]
+}

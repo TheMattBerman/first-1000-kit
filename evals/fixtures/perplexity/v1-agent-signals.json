@@ -1,0 +1,38 @@
+{
+  "id": "resp_1",
+  "object": "response",
+  "status": "completed",
+  "model": "mock",
+  "output": [
+    {
+      "type": "search_results",
+      "results": [
+        {
+          "id": 1,
+          "title": "Acme seed",
+          "url": "https://news.example/acme-seed",
+          "date": "__DAYS_AGO_20__"
+        },
+        {
+          "id": 2,
+          "title": "Acme jobs",
+          "url": "https://jobs.example/acme/demand-gen",
+          "date": "__DAYS_AGO_40__"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "id": "msg_1",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "```json\n{\n  \"signals\": [\n    {\n      \"type\": \"funding\",\n      \"evidence\": \"Announced a seed round\",\n      \"source_url\": \"https://news.example/acme-seed\",\n      \"date\": \"__DAYS_AGO_20__\"\n    },\n    {\n      \"type\": \"hiring\",\n      \"evidence\": \"Hiring a Head of Demand Gen\",\n      \"source_url\": \"https://jobs.example/acme/demand-gen\",\n      \"date\": \"__DAYS_AGO_40__\"\n    },\n    {\n      \"type\": \"launch\",\n      \"evidence\": \"Launched a reporting add-on (no source given)\",\n      \"date\": \"__DAYS_AGO_10__\"\n    },\n    {\n      \"type\": \"expansion\",\n      \"evidence\": \"Opened a London office\",\n      \"source_url\": \"https://news.example/acme-london\",\n      \"date\": \"__DAYS_AGO_400__\"\n    }\n  ]\n}\n```",
+          "annotations": []
+        }
+      ]
+    }
+  ]
+}

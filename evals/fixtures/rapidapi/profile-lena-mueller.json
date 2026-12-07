@@ -1,0 +1,15 @@
+{
+  "data": {
+    "first_name": "Lena",
+    "last_name": "Mueller",
+    "full_name": "Lena Mueller",
+    "job_title": "Head of Growth",
+    "headline": "Head of Growth at Nordwerk",
+    "company": "Nordwerk",
+    "company_domain": "nordwerk.de",
+    "company_employee_range": "51-200",
+    "company_industry": "SaaS",
+    "location": "Berlin, Germany"
+  },
+  "message": "ok"
+}

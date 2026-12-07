@@ -1,0 +1,35 @@
+name: evals
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Doctor
+        run: ./doctor.sh --ci
+      - name: Offline evals (mock server, no secrets, no network calls to providers)
+        env:
+          F1K_OFFLINE: "1"
+        run: ./evals/run.sh
+      - name: Dry pipeline without keys
+        env:
+          F1K_OFFLINE: "1"
+        run: ./run.sh --dry-run "ai marketing automation" 5
+      - name: Dry pipeline from the example CSV (default source)
+        env:
+          F1K_OFFLINE: "1"
+        run: ./run.sh --dry-run --csv examples/leads.example.csv

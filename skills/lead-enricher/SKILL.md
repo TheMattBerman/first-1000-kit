@@ -1,180 +1,32 @@
 ---
 name: lead-enricher
-description: Enrich leads with full LinkedIn profile data (RapidAPI) and verified work emails (Hunter.io + Apollo). Two-stage enrichment for maximum data capture.
+description: "Add profile details and find work emails for leads: LinkedIn profile lookup (title, company, company domain, size, location) and Hunter email finder with optional Apollo fallback. Use after collecting leads, when the user asks to enrich leads or find emails. Spends credits, so it needs the user's approval."
 ---
 
 # Lead Enricher
 
-Turn LinkedIn leads into actionable contacts with full profile data and verified emails.
+Two scripts, run in order:
 
-## What It Does
+1. `profile-enrich.sh` (opt-in LinkedIn source; skip it for CSV leads unless the user opts in) — for leads with a `linkedin_url`: title, company, `company_domain`, company size, industry, location (1 provider call per lead). Experiences/skills only with `--full-profile`. Personal emails from profiles are not kept.
+2. `enrich.sh` — for leads without an email: Hunter email-finder on `company_domain` (1 credit per lookup). Optional Apollo fallback.
 
-**Stage 1: Profile Enrichment (RapidAPI)**
-- Fetches full LinkedIn profile data
-- Gets company, title, industry, experience
-- May find email directly from LinkedIn profile
+## Gates
 
-**Stage 2: Email Enrichment (Hunter + Apollo)**
-- Finds work email using Hunter.io
-- Falls back to Apollo if Hunter misses
-- Returns verified emails with confidence scores
+- `profile-enrich.sh --live` needs `--linkedin-opt-in` (see `skills/linkedin-miner/SKILL.md` for the terms note); without it, it exits 3.
+- Run each script without `--live` first; show the estimate (calls/credits) and wait for a yes.
+- Suppressed emails/domains (`suppression.csv`) are skipped before any paid call.
 
 ## Invocation
 
 ```bash
-# Full two-stage enrichment (recommended)
-./scripts/profile-enrich.sh leads.json | ./scripts/enrich.sh > enriched.json
-
-# Profile enrichment only (get profile data, skip email hunt)
-./scripts/profile-enrich.sh leads.json > profiles.json
-
-# Email enrichment only (skip profile, just find emails)
-./scripts/enrich.sh leads.json > enriched.json
+./skills/lead-enricher/scripts/profile-enrich.sh output/<run>/01-leads.json --live --linkedin-opt-in --out output/<run>/02-profiles.json
+./skills/lead-enricher/scripts/enrich.sh output/<run>/02-profiles.json --live --out output/<run>/03-enriched.json
 ```
 
-## Setup
+`enrich.sh` options: `--allow-domain-guess` (if no domain is known, ask Hunter's domain-search by company name: one more credit), `--skip-apollo`, `--min-score N` (Hunter confidence, default 70). It never guesses `<company>.com`.
 
-### Environment Variables
-```bash
-# RapidAPI (for profile enrichment)
-export RAPIDAPI_KEY="YOUR_RAPIDAPI_KEY_HERE"
+## Inputs / Outputs
 
-# Hunter.io (for email finding) - REQUIRED for stage 2
-export HUNTER_API_KEY="your_hunter_api_key"
-
-# Apollo (optional fallback)
-export APOLLO_API_KEY="your_apollo_api_key"
-```
-
-## Scripts
-
-### profile-enrich.sh
-Enriches leads with full LinkedIn profile data using RapidAPI.
-
-**Input:** Output from linkedin-miner
-**Output:** Same leads + profile data (company, title, industry, experience, skills)
-**Cost:** 1 credit per profile
-
-```bash
-./scripts/profile-enrich.sh leads.json > profiles.json
-```
-
-### enrich.sh
-Finds work emails using Hunter.io (primary) + Apollo (fallback).
-
-**Input:** Leads with name + company
-**Output:** Same leads + email, email_score, email_verified
-**Cost:** 1 Hunter search per lead
-
-```bash
-./scripts/enrich.sh profiles.json > enriched.json
-```
-
-## Input Format
-
-Expects output from linkedin-miner:
-```json
-{
-  "leads": [
-    {
-      "name": "Jane Doe",
-      "headline": "VP Marketing at Acme Corp",
-      "linkedin_url": "https://linkedin.com/in/janedoe"
-    }
-  ]
-}
-```
-
-## Output Format
-
-After full enrichment:
-```json
-{
-  "meta": {
-    "total_leads": 50,
-    "profile_enriched": 48,
-    "linkedin_emails_found": 12,
-    "hunter_hits": 30,
-    "apollo_hits": 5,
-    "failed": 3,
-    "enriched_at": "2026-02-14T15:00:00Z"
-  },
-  "leads": [
-    {
-      "name": "Jane Doe",
-      "first_name": "Jane",
-      "last_name": "Doe",
-      "title": "VP Marketing",
-      "headline": "VP Marketing at Acme Corp | AI Enthusiast",
-      "company": "Acme Corp",
-      "company_domain": "acme.com",
-      "company_size": "201-500",
-      "company_industry": "Technology",
-      "location": "San Francisco, CA",
-      "linkedin_url": "https://linkedin.com/in/janedoe",
-      "experiences": [...],
-      "skills": "Marketing, AI, Growth",
-      "email": "jane.doe@acme.com",
-      "email_source": "hunter",
-      "email_score": 91,
-      "email_verified": true,
-      "enrichment_status": "success",
-      "profile_enriched": true
-    }
-  ]
-}
-```
-
-## Enrichment Strategy
-
-```
-Stage 1: Profile Enrichment (RapidAPI)
-├── Fetch full LinkedIn profile
-├── Extract: name, title, company, industry, experience, skills
-├── Check for LinkedIn email → if found, mark for skip in Stage 2
-└── Cost: 1 credit per profile
-
-Stage 2: Email Finding (Hunter + Apollo)
-├── Skip leads with linkedin_email found
-├── Hunter Email Finder (primary)
-│   ├── If score >= 70 and verified: ✅ Done
-│   └── If not found or low score: Try Apollo
-├── Apollo Fallback
-│   └── Search by name + company
-└── Cost: 1 Hunter search per lead
-```
-
-## Credit Costs
-
-| Service | Cost | Notes |
-|---------|------|-------|
-| RapidAPI Profile | 1 credit/profile | Full profile data |
-| Hunter Email Finder | 1 search/lead | Varies by plan |
-| Apollo | Free tier: 50/mo | Fallback only |
-
-**Example: 100 leads**
-- Profile enrichment: 100 credits (~$1-2)
-- Hunter searches: ~88 (skip 12 with LinkedIn email)
-- Total: ~$3-5 depending on plans
-
-## Usage in First 1000 Kit
-
-```bash
-# Full pipeline
-./linkedin-miner/scripts/mine.sh "AI marketing" 20 > raw.json
-
-# Enrich with profiles + emails
-./lead-enricher/scripts/profile-enrich.sh raw.json | \
-  ./lead-enricher/scripts/enrich.sh > enriched.json
-
-# Next: verify emails
-./email-verifier/scripts/verify.sh enriched.json > verified.json
-```
-
-## Rate Limits
-
-| Service | Limit | Notes |
-|---------|-------|-------|
-| RapidAPI | Based on plan | 500-5000/mo typical |
-| Hunter | 25 free, then paid | $49/mo for 500 |
-| Apollo | 50/mo free | Upgrade for more |
+- In: `{leads:[…]}`. Env: `RAPIDAPI_KEY` (profiles), `HUNTER_API_KEY`, optional `APOLLO_API_KEY`.
+- Out: same leads plus `company_domain`, `domain_source` (`profile|input|hunter-domain-search`), `email`, `email_source` (`input|hunter|apollo`), `email_score`, `enrichment_status` (`input|found|not_found|no_domain|no_name|suppressed`).
+- Errors: Hunter 401/402/403 stops with "check plan/credits"; persistent 429 stops (no more credits spent). Apollo 401/403 disables Apollo for the run with one warning (API enrichment may need a paid Apollo plan).

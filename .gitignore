@@ -3,17 +3,15 @@
 .env.local
 .env.*.local
 
-# User configuration (contains their ICP/brand)
+# User configuration (contains their ICP/brand/sender)
 brand-config.json
 
-# Run outputs
+# Lead data: run outputs, do-not-contact list, lint reports
 output/
 state/
 memory/
-
-# Personal/marketing files (not part of public kit)
-email-sequence.md
-landing-page-copy.md
+suppression.csv
+lint-report.json
 
 # OS files
 .DS_Store

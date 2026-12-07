@@ -1,0 +1,20 @@
+{
+  "data": {
+    "status": "valid",
+    "result": "deliverable",
+    "score": 95,
+    "email": "x@example.test",
+    "regexp": true,
+    "gibberish": false,
+    "disposable": false,
+    "webmail": false,
+    "mx_records": true,
+    "smtp_server": true,
+    "smtp_check": true,
+    "accept_all": false,
+    "block": false
+  },
+  "meta": {
+    "params": {}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "total_sent": 0,
+  "leads_uploaded": 0,
+  "in_blocklist": 0,
+  "blocklist_used": "workspace",
+  "duplicated_leads": 0,
+  "skipped_count": 0,
+  "invalid_email_count": 0,
+  "incomplete_count": 0,
+  "duplicate_email_count": 0,
+  "remaining_in_plan": 900,
+  "created_leads": []
+}

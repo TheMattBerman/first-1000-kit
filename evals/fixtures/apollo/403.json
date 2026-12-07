@@ -1,0 +1,4 @@
+{
+  "error": "api/v1/people/match is not accessible with this api_key on a free plan.",
+  "error_code": "API_INACCESSIBLE"
+}
