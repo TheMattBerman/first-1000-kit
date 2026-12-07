@@ -13,17 +13,18 @@ Read `CLAUDE.md` for the stage contracts, file layout and rules. Each stage is a
 ## Stage order
 
 ```text
-1. leads → 2. profile → 3. enrich → 4. verify → 5. score → (6. signals) → 7. draft → 8. lint → 9. load
+(0. competitor ads, optional) → 1. leads → 2. profile → 3. enrich → 4. verify → 5. score → (6. signals) → 7. draft → 8. lint → 9. load
 ```
 
 | # | Skill | Script | Spends? |
 |---|---|---|---|
+| 0 | `competitor-ads` (optional) | agent + StealAds connector → `competitor-ads-merge.sh` | StealAds allowance (approval) |
 | 1 | `linkedin-miner` | `skills/linkedin-miner/scripts/mine.sh` | yes (RapidAPI) |
 | 2 | `lead-enricher` | `skills/lead-enricher/scripts/profile-enrich.sh` | yes (RapidAPI) |
 | 3 | `lead-enricher` | `skills/lead-enricher/scripts/enrich.sh` | yes (Hunter, Apollo) |
 | 4 | `email-verifier` | `skills/email-verifier/scripts/verify.sh` | yes (Hunter) |
 | 5 | `icp-scorer` | `skills/icp-scorer/scripts/score.sh` | no |
-| 6 | `signal-scanner` | agent web research → `score-signals.sh` | no (headless path: yes) |
+| 6 | `signal-scanner` | agent web research → `score-signals.sh`; ads signals from `competitor-ads` | no (headless path: yes) |
 | 7 | `outreach-writer` | you draft from `prompts/email-writer.md`; fallback `draft-template.sh` | no |
 | 8 | `outreach-writer` | `skills/outreach-writer/scripts/lint-emails.sh` | no |
 | 9 | `instantly-loader` | `skills/instantly-loader/scripts/load.sh` | sends email |

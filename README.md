@@ -73,6 +73,7 @@ Requirements: bash (macOS 3.2+ is fine), Node ≥ 20, jq. See [SETUP.md](SETUP.m
 | `outreach-writer` | Agent-drafted sequences + the lint send gate | free |
 | `instantly-loader` | Uploads approved drafts to an existing Instantly campaign (API v2) | sends email |
 | `pre-call-research` | Sourced brief before a booked call | free (headless option: credits) |
+| `competitor-ads` (optional) | What competitors run on Meta ads; long-running ads as a prospect signal (StealAds connector) | StealAds allowance |
 
 The root [`SKILL.md`](SKILL.md) orchestrates them. Each skill also runs standalone; see `skills/<name>/SKILL.md`.
 
@@ -100,6 +101,12 @@ Suppressed contacts (`suppression.csv`), unverified emails and anything over `--
 - **Data retention.** Lead data lives in `output/<run>/` (gitignored). `./scripts/purge.sh` deletes runs older than `retention_days` (default 30).
 - **Deliverability.** Send from secondary domains with warmed inboxes, never your primary domain. Stay at or under ~30 cold emails per inbox per day (the loader warns above that). Verify before sending; the verifier fails closed.
 - **Claims.** Drafts can only state numbers that are in your `claims_allowlist`. The kit has no offer of its own and never signs as anyone but your configured sender.
+
+---
+
+## Optional: Competitor Ads
+
+If your buyers advertise on Meta (DTC, ecommerce, consumer apps, local services), the `competitor-ads` skill uses the [StealAds](https://stealads.ai) connector in your agent to see which pains, offers and hooks your competitors keep paying for, and flags A-tier prospects that have run Meta ads for months as a budget signal. It's agent-only and approval-gated; no kit script calls StealAds. For pure enterprise B2B, skip it.
 
 ---
 

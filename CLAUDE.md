@@ -38,6 +38,7 @@ Every script: `script <in.json|-> [--out FILE] [flags]`. JSON on stdout (or `--o
 | draft | agent, or `skills/outreach-writer/scripts/draft-template.sh` | → `06-drafts.json` | — | `{meta, drafts:[{lead, sequence:[{step,delay_days,subject,body}]}]}` |
 | lint | `skills/outreach-writer/scripts/lint-emails.sh` | drafts → `lint-report.json` | — | the send gate |
 | load | `skills/instantly-loader/scripts/load.sh --campaign-id <id>` | drafts → `07-load-result.json` | sends | dry run unless `--confirm --yes-i-reviewed <sha256>` |
+| competitor ads (optional) | agent + StealAds connector, then `skills/competitor-ads/scripts/competitor-ads-merge.sh` | → `competitor-ads.json`, merged into scored | StealAds allowance | agent-only; approval before any credit use |
 
 Lead fields: `name, first_name, last_name, title, headline, company, company_domain, company_size, company_industry, location, linkedin_url, email, source, engagement_type, engagement_text, …`. Scored leads add `icp_score, tier, score_breakdown, score_reason, signal_count, priority`; exclusions go to `excluded[]` with `excluded_reason`.
 
