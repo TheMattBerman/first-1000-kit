@@ -1,6 +1,6 @@
 # The First 1000 Customers Kit
 
-**An open-source AI GTM system that replaces a $150K hire with ~$100/month in tools.**
+**An open-source AI GTM system: agent skills that find warm leads, enrich and score them, and draft compliant outreach. It does the repetitive work of a GTM hire for roughly $120–250/month in tools ([itemized](#costs)).**
 
 Plain `SKILL.md` skills plus small bash/Node scripts. Works with any agent that reads skills: Claude Code, Codex, and others.
 
@@ -35,7 +35,7 @@ I've spent 20 years in marketing. Scaled Fireball Whisky from one state to a bil
 
 Here's what I learned: **Most startups can't afford a GTM engineer.** So founders do outbound manually (slow), hire too early (expensive), or skip it entirely (fatal).
 
-This kit is the system I wish I had. It does what a $150K/year GTM hire does — for about $100/month in API costs.
+This kit is the system I wish I had. It does the repetitive part of a GTM engineer's job (finding, enriching, scoring and drafting) so a founder can spend their time on replies and calls. It doesn't replace judgment: you still approve every send.
 
 I'm open-sourcing it because the best marketing happens when founders can actually reach their customers.
 
@@ -112,14 +112,20 @@ If your buyers advertise on Meta (DTC, ecommerce, consumer apps, local services)
 
 ## Costs
 
-| Tool | Monthly Cost |
-|------|--------------|
-| RapidAPI | ~$30-50 |
-| Hunter.io | Free - $50 |
-| Instantly.ai | $30 |
-| **Total** | **~$60-130/mo** |
+Monthly list prices as of December 2026. Prices change; check each vendor's pricing page before you budget.
 
-**vs hiring a GTM engineer:** $150,000/year
+| Item | Needed? | Monthly | Notes |
+|---|---|---|---|
+| Instantly Outreach, Growth plan | Yes, to send | $47 | 5,000 emails and 1,000 uploaded contacts per month. All plans include API access. |
+| Hunter, Starter plan | Yes, past testing | $49 (about $34 billed annually) | The free plan (about 50 credits/month) covers a test run. Finding and verifying both use credits. |
+| LinkedIn data provider (RapidAPI) | For the LinkedIn source | Not verified; varies by plan | Re-check the listing before relying on it (see `docs/live-smoke.md`). |
+| Sending inboxes + secondary domains | Yes, for deliverability | About $20–30 | For example 2–3 Google Workspace or Microsoft 365 mailboxes plus domains. Never cold-email from your primary domain. |
+| Your agent (Claude Code, Codex, …) | Yes, runs the skills and drafts | Your existing plan | No separate LLM API key is needed. |
+| Apollo | Optional | $0+ | Email lookup through the API may need a paid plan. |
+| Perplexity Agent API | Optional, headless research only | Usage-based | The default is your agent's own web research. |
+| StealAds | Optional, competitor ads | Per StealAds plan | Approval-gated. |
+
+**Realistic starter total: about $120–250/month** at around 1,000 new contacts a month, plus your agent plan.
 
 ---
 
