@@ -1,250 +1,50 @@
 ---
 name: outreach-writer
-description: Generate personalized cold emails for scored leads. Creates subject lines, opening hooks, and follow-up sequences based on lead context and engagement.
+description: "Draft short, personal, compliant cold-email sequences for scored leads from the user's brand-config.json, then lint them (opt-out line, postal address, approved claims only, subject and length limits). Use when the user asks to write outreach, cold emails or sequences for A/B-tier leads. Drafting is done by the agent; a config-driven template is the fallback."
 ---
 
 # Outreach Writer
 
-Turn scored leads into personalized cold email sequences that convert.
+You (the agent) draft. `scripts/draft-template.sh` is a deterministic fallback and a format reference. Either way, `scripts/lint-emails.sh` must pass before anything can be loaded.
 
-## What It Does
+## How to draft
 
-1. Takes scored leads from icp-scorer
-2. Analyzes their engagement context + profile
-3. Generates personalized subject line, first line, body
-4. Creates 3-email sequence (initial + 2 follow-ups)
-
-## Invocation
-
-```bash
-# Generate emails for all A/B tier leads
-./scripts/write.sh scored.json > emails.json
-
-# Generate for specific tier
-TIER_FILTER="A" ./scripts/write.sh scored.json > a_tier_emails.json
-
-# Use custom offer/voice config
-OFFER_CONFIG=my-offer.json ./scripts/write.sh scored.json > emails.json
-```
-
-## Setup
-
-### Environment Variables
-```bash
-# Claude API (recommended)
-export ANTHROPIC_API_KEY="sk-ant-..."
-
-# OR OpenAI
-export OPENAI_API_KEY="sk-..."
-```
-
-### Offer Configuration
-
-Create `offer-config.json`:
-```json
-{
-  "product": "First 1000 Kit",
-  "one_liner": "AI-powered GTM system that finds, scores, and reaches your first 1000 customers",
-  "pain_points": [
-    "Spending hours on manual prospecting",
-    "Cold outreach that gets ignored",
-    "No system for consistent lead gen"
-  ],
-  "proof_points": [
-    "Built the system I used to land our first 50 customers",
-    "Runs for ~$30/month after setup"
-  ],
-  "cta": "Want me to show you how it works?",
-  "sender_name": "Matt"
-}
-```
-
-## Email Framework
-
-### Subject Line Rules
-- 3-6 words, lowercase
-- Reference their context OR curiosity gap
-- NO spam triggers (free, guarantee, limited time)
-
-### First Line Rules  
-- Reference something SPECIFIC about them
-- Their comment, their company, their content
-- NOT "I saw you're the VP of Marketing"
-- YES "Your take on [topic] got me thinking..."
-
-### Body Rules
-- 2-3 sentences max
-- One clear value prop
-- Specific to their situation
-- No feature dumps
-
-### CTA Rules
-- Soft ask, not hard
-- NOT "Book a 15-min call"
-- YES "Worth a look?" or "Curious if this resonates?"
-
-## Input Format
-
-Expects output from icp-scorer:
-```json
-{
-  "leads": [
-    {
-      "name": "Lisa Chen",
-      "headline": "Founder & CEO at GrowthLabs",
-      "company": "GrowthLabs",
-      "linkedin_url": "https://linkedin.com/in/lisachen",
-      "engagement_text": "We've been seeing similar results...",
-      "engagement_type": "comment",
-      "icp_score": 80,
-      "tier": "A"
-    }
-  ]
-}
-```
-
-## Output Format
+1. Read `brand-config.json`: `brand`, `sender`, `outreach` (tone, pain points, CTA), `claims_allowlist`.
+2. Read `prompts/email-writer.md` and follow it for each A/B-tier lead with `safe_to_send: true` in `05-scored.json`.
+3. Write `output/<run>/06-drafts.json` in this shape (same as the template's output):
 
 ```json
-{
-  "meta": {
-    "total_emails": 25,
-    "tier_a": 8,
-    "tier_b": 17,
-    "generated_at": "2026-02-14T15:00:00Z"
-  },
-  "emails": [
-    {
-      "lead": {
-        "name": "Lisa Chen",
-        "email": "lisa@growthlabs.com",
-        "company": "GrowthLabs",
-        "tier": "A"
-      },
-      "sequence": [
-        {
-          "step": 1,
-          "delay_days": 0,
-          "subject": "your take on ai results",
-          "body": "Hi Lisa,\n\nYour comment about AI results at agencies caught my eye — especially the point about knowing when to use AI vs human creativity.\n\nWe built a system that handles the repetitive GTM work (prospecting, scoring, outreach) so agency founders can focus on the creative strategy.\n\nWorth a quick look?\n\nBest,\nMatt"
-        },
-        {
-          "step": 2,
-          "delay_days": 3,
-          "subject": "re: your take on ai results",
-          "body": "Hi Lisa,\n\nQuick follow-up — I put together a 2-min walkthrough of how the system works.\n\nMight be useful for GrowthLabs if you're looking to scale without adding headcount.\n\n[Link]\n\nMatt"
-        },
-        {
-          "step": 3,
-          "delay_days": 7,
-          "subject": "re: your take on ai results",
-          "body": "Hi Lisa,\n\nNo worries if the timing isn't right — just wanted to leave the door open.\n\nIf lead gen ever becomes a bottleneck at GrowthLabs, I'm around.\n\nBest,\nMatt"
-        }
-      ],
-      "personalization_notes": "Referenced her comment about AI vs human creativity. Positioned for agency founder context."
-    }
-  ]
-}
+{"meta":{"generator":"agent","config_path":"brand-config.json","sender_name":"<sender.name>"},
+ "drafts":[{"lead":{"name":"…","first_name":"…","email":"…","company":"…","tier":"A","safe_to_send":true,"engagement_text":"…"},
+            "sequence":[{"step":1,"delay_days":0,"subject":"…","body":"…"},
+                        {"step":2,"delay_days":3,"subject":"","body":"…"},
+                        {"step":3,"delay_days":7,"subject":"","body":"…"}]}]}
 ```
 
-## Personalization Tiers
+Empty follow-up subjects reply in the same thread.
 
-### A-Tier (80+ score)
-- Deep personalization
-- Reference specific comment/content
-- Custom value prop for their situation
-- Research their company
-
-### B-Tier (60-79 score)
-- Moderate personalization
-- Reference engagement context
-- Industry-specific angle
-- Template body with custom first line
-
-### C-Tier (40-59 score)  
-- Light personalization
-- First name + company
-- Generic value prop
-- Template sequence
-
-## Voice Guidelines
-
-**Tone:** Smart friend who figured something out, not salesy pitch
-**Length:** Short. Every word earns its place.
-**No:** "Hope this email finds you well", "I'd love to pick your brain", "synergy"
-**Yes:** Direct, specific, human
-
-## Usage in First 1000 Kit
+4. Lint, fix, repeat until it passes:
 
 ```bash
-# Full pipeline
-./linkedin-miner/scripts/mine.sh "AI marketing" 20 > raw.json
-./lead-enricher/scripts/profile-enrich.sh raw.json | \
-  ./lead-enricher/scripts/enrich.sh > enriched.json
-./icp-scorer/scripts/score.sh enriched.json > scored.json
-./outreach-writer/scripts/write.sh scored.json > emails.json
-
-# Load to Instantly
-./instantly-loader/scripts/load.sh emails.json
+./skills/outreach-writer/scripts/lint-emails.sh output/<run>/06-drafts.json
 ```
 
-## Templates
+Fallback (no agent drafting):
 
-### For Agency Owners
-```
-Subject: quick thought on [topic]
-
-Hi [First],
-
-Your [comment/post] about [specific thing] resonated — [brief insight or agreement].
-
-We built [product] to help [their situation]. [One specific benefit].
-
-Worth exploring?
-
-Best,
-[Sender]
+```bash
+./skills/outreach-writer/scripts/draft-template.sh output/<run>/05-scored.json --tiers AB --out output/<run>/06-drafts.json
 ```
 
-### For VPs/Directors
-```
-Subject: [company] + [topic]
+## Gates
 
-Hi [First],
+- Drafting and lint need no approval. The user must review the drafts before `instantly-loader` sends anything.
+- If lint fails, fix the drafts. Never loosen `claims_allowlist` or the sender block yourself.
 
-Saw your take on [topic] — [specific reference to their engagement].
+## Lint rules (every step)
 
-[Company] seems like a fit for what we're building: [one-liner value prop].
+Opt-out line (`sender.unsubscribe_text` or equivalent) · `sender.postal_address` · signed by `sender.name` · any `$`, `%` or `Nx` number must appear in `claims_allowlist` · subject ≤ 8 words, no spam triggers, no `!`, no all-caps words, no fake `re:` on step 1 · body ≤ 120 words (address and opt-out excluded) · no `{{placeholders}}` · no more than 25 consecutive words quoted from the prospect's comment.
 
-Curious if this is on your radar?
+## Inputs / Outputs
 
-[Sender]
-```
-
-### Follow-up 1 (Day 3)
-```
-Subject: re: [original subject]
-
-Hi [First],
-
-Quick follow-up — [new angle or asset].
-
-[Short value add]
-
-[Soft CTA]
-
-[Sender]
-```
-
-### Follow-up 2 / Break-up (Day 7)
-```
-Subject: re: [original subject]
-
-Hi [First],
-
-No worries if timing isn't right.
-
-[Leave door open statement]
-
-[Sender]
-```
+- In: `05-scored.json`, `brand-config.json`.
+- Out: `06-drafts.json`; `lint-report.json` next to it (`pass`, `drafts_sha256`, `failures[]`).

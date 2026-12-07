@@ -2,28 +2,30 @@
 
 **An open-source AI GTM system that replaces a $150K hire with ~$100/month in tools.**
 
-Built with [OpenClaw](https://openclaw.ai) — the AI agent framework.
+Plain `SKILL.md` skills plus small bash/Node scripts. Works with any agent that reads skills: Claude Code, Codex, and others.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OpenClaw](https://img.shields.io/badge/Built%20with-OpenClaw-blue)](https://openclaw.ai)
+[![Agent Skills](https://img.shields.io/badge/Agent-Skills-blue)](#quick-start)
+[![Works with Claude Code](https://img.shields.io/badge/Works%20with-Claude%20Code-7c3aed)](https://claude.com/product/claude-code)
 
 ---
 
 ## What It Does
 
+```text
+Warm leads → Enrich → Verify → Score (ICP) → Signals → Draft → Lint → Load to Instantly
 ```
-LinkedIn Engagement → Verified Emails → Personalized Outreach → Booked Meetings
-```
 
-This kit automates the entire top-of-funnel GTM process:
+1. **Find** people already talking about your space (commenters on recent LinkedIn posts in your niche)
+2. **Enrich** them with company details and work emails (Hunter, optional Apollo)
+3. **Verify** every address before it can be sent to (fail closed)
+4. **Score** them against *your* ICP from `brand-config.json` (A/B/C/D tiers)
+5. **Prioritize** with sourced buying signals: funding, hiring, launches
+6. **Draft** short, personal emails from your offer and your approved claims
+7. **Lint** every draft: opt-out line, postal address, approved numbers only, length and subject rules
+8. **Load** approved drafts into an existing Instantly campaign
 
-1. **Mine LinkedIn** — Find people engaging with niche content (warm leads, not cold lists)
-2. **Enrich** — Get verified work emails via Hunter.io + Apollo
-3. **Score** — Rank leads against your ICP (A/B/C/D tiers)
-4. **Write** — Generate hyper-personalized cold emails using AI
-5. **Send** — Load into Instantly.ai sequences
-
-**The result:** A full pipeline from "who's talking about my space?" to "meeting booked" — running on autopilot.
+**You stay in control:** every paid lookup shows an estimate and waits for your OK, and nothing is uploaded or sent until you've reviewed the drafts and confirmed.
 
 ---
 
@@ -41,110 +43,63 @@ I'm open-sourcing it because the best marketing happens when founders can actual
 
 ## Quick Start
 
-### 1. Clone the repo
-
 ```bash
-git clone https://github.com/themattberman/first-1000-kit.git
+git clone https://github.com/TheMattBerman/first-1000-kit.git
 cd first-1000-kit
+
+./install.sh                 # → ~/.claude/skills/first-1000-kit   (add --codex for Codex)
+cp .env.example .env         # keys are only needed for --live runs
+cp brand-config.example.json brand-config.json   # fill in sender, ICP, offer, claims
+./doctor.sh                  # checks tools, exec bits, config; never prints keys
+./evals/run.sh               # offline test suite: local mocks, no keys, no spend
+./run.sh --dry-run "AI marketing automation" 10  # estimates only, nothing spent or sent
 ```
 
-### 2. Get your API keys
+Then ask your agent: *"Find leads for AI marketing automation, 10 posts"*. It runs the dry run, shows you the estimate, and goes live only when you say so.
 
-| Service | Purpose | Link |
-|---------|---------|------|
-| RapidAPI | LinkedIn scraping | [rapidapi.com](https://rapidapi.com) → "Fresh LinkedIn Profile Data" |
-| Hunter.io | Email finding | [hunter.io](https://hunter.io) |
-| Instantly.ai | Email sending | [instantly.ai](https://instantly.ai) |
-
-### 3. Configure
-
-```bash
-cp .env.example .env
-cp brand-config.example.json brand-config.json
-
-# Edit both files with your keys and ICP
-```
-
-### 4. Run
-
-```bash
-# Full pipeline: find 50 leads in your niche
-./run.sh "AI marketing automation" 50
-
-# Or run with OpenClaw agent
-openclaw start
-# Then message: "Mine LinkedIn for AI marketing, 50 leads"
-```
-
-See [SETUP.md](SETUP.md) for detailed instructions.
+Requirements: bash (macOS 3.2+ is fine), Node ≥ 20, jq. See [SETUP.md](SETUP.md) for keys, Instantly setup and warm-up.
 
 ---
 
-## The 7 Skills
+## The Skills
 
-| Skill | What It Does |
-|-------|--------------|
-| `linkedin-miner` | Scrapes LinkedIn posts, extracts everyone who engaged |
-| `lead-enricher` | Finds verified emails via Hunter.io + Apollo |
-| `email-verifier` | Validates emails before sending |
-| `icp-scorer` | Scores leads against your ideal customer profile |
-| `outreach-writer` | Generates personalized cold emails with AI |
-| `instantly-loader` | Pushes sequences to Instantly.ai |
-| `pre-call-research` | Deep research before sales calls |
+| Skill | What it does | Spends? |
+|---|---|---|
+| `linkedin-miner` | Commenters on recent LinkedIn posts in your niche | RapidAPI credits |
+| `lead-enricher` | Profile details + work emails (Hunter, optional Apollo) | credits |
+| `email-verifier` | Verifies emails; only `valid` is safe to send | Hunter credits |
+| `icp-scorer` | 0–100 score and A/B/C/D tier from your ICP | free |
+| `signal-scanner` | Sourced buying signals (agent web research) → priority | free (headless option: credits) |
+| `outreach-writer` | Agent-drafted sequences + the lint send gate | free |
+| `instantly-loader` | Uploads approved drafts to an existing Instantly campaign (API v2) | sends email |
+| `pre-call-research` | Sourced brief before a booked call | free (headless option: credits) |
 
-Each skill can run standalone or as part of the full pipeline.
-
----
-
-## How It Works
-
-### The Pipeline
-
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  LinkedIn       │────▶│   Enrichment    │────▶│   ICP Scoring   │
-│  Mining         │     │   (emails)      │     │   (A/B/C/D)     │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-                                                        │
-                                                        ▼
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│  Instantly.ai   │◀────│   Outreach      │◀────│   A-Tier        │
-│  Sequences      │     │   Writer        │     │   Leads         │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-```
-
-### Why LinkedIn Engagement?
-
-Traditional outbound scrapes LinkedIn for titles and blasts generic emails. Response rates: 1-2%.
-
-This system finds people **actively engaging with content in your niche**. They commented on a post about AI marketing? They're already thinking about it. That's a warm lead.
-
-Response rates with warm + personalized: 8-15%.
+The root [`SKILL.md`](SKILL.md) orchestrates them. Each skill also runs standalone; see `skills/<name>/SKILL.md`.
 
 ---
 
-## Configuration
+## Approval Gates
 
-### Brand & ICP
+| Step | What happens without approval | What needs your explicit OK |
+|---|---|---|
+| Mining, enrichment, verification, headless research | Prints "dry run: would spend N calls" and stops | Re-running with `--live` |
+| Scoring, signals merge, drafting, lint | Runs | — |
+| Loading to Instantly | Dry run: shows what would upload and which gates pass | `--confirm --yes-i-reviewed <sha256 of the drafts>`, only after a passing lint on that exact file |
 
-Edit `brand-config.json` to define:
+Suppressed contacts (`suppression.csv`), unverified emails and anything over `--max-leads` (default 50) are removed before upload. Opt-out replies: `./scripts/suppress.sh someone@example.com`.
 
-```json
-{
-  "icp": {
-    "target_titles": ["VP Marketing", "Head of Growth", "CMO"],
-    "target_industries": ["SaaS", "E-commerce"],
-    "company_size": { "min": 50, "max": 500 }
-  },
-  "outreach": {
-    "sender_name": "Your Name",
-    "tone": "professional but conversational",
-    "pain_points": ["Problem 1 you solve", "Problem 2"]
-  }
-}
-```
+---
 
-Or just tell the OpenClaw agent your ICP conversationally — it'll figure it out.
+## Data Sources, Terms and Compliance (read before sending)
+
+*Not legal advice. You are responsible for how you use this kit.*
+
+- **LinkedIn.** The LinkedIn miner uses an unofficial third-party data API. Automated collection of LinkedIn data conflicts with LinkedIn's User Agreement, LinkedIn takes legal action against scrapers, and providers can vanish overnight. Whether to use it is your call. Never use tools that need your LinkedIn session cookies: that puts your own account at risk. The kit collects commenters only, stores comment text capped at 280 characters, and skips profile history unless you ask for it.
+- **CAN-SPAM (US), including B2B.** Every commercial email needs a working opt-out and your valid physical postal address, honest subject lines, and opt-outs honored within 10 business days. The lint gate refuses drafts without the opt-out line and address; `suppress.sh` records opt-outs.
+- **GDPR / UK GDPR / Swiss FADP / CASL.** Emailing people in the EU, EEA, UK, Switzerland or Canada needs a lawful basis (and, under GDPR, telling people where you got their data within a month); Canada's CASL is stricter still. Those regions are excluded by default (`exclude_regions` in `brand-config.json`). Only remove them after your own review.
+- **Data retention.** Lead data lives in `output/<run>/` (gitignored). `./scripts/purge.sh` deletes runs older than `retention_days` (default 30).
+- **Deliverability.** Send from secondary domains with warmed inboxes, never your primary domain. Stay at or under ~30 cold emails per inbox per day (the loader warns above that). Verify before sending; the verifier fails closed.
+- **Claims.** Drafts can only state numbers that are in your `claims_allowlist`. The kit has no offer of its own and never signs as anyone but your configured sender.
 
 ---
 
@@ -161,72 +116,46 @@ Or just tell the OpenClaw agent your ICP conversationally — it'll figure it ou
 
 ---
 
-## Running with OpenClaw
+## Using It From Claude Code, Codex or Other Agents
 
-This kit is built for [OpenClaw](https://openclaw.ai), an open-source AI agent framework.
+- **Claude Code:** `./install.sh`, then ask in plain language ("score these leads against my ICP", "write outreach for the A tier", "prep me for my call with Jane at Acme"). `CLAUDE.md` has the stage contracts.
+- **Codex:** `./install.sh --codex` (installs to `${CODEX_HOME:-~/.codex}/skills`). `AGENTS.md` has the short rules.
+- **Any other agent or plain shell:** every stage is a script with `--help`; `./run.sh` chains them.
 
-```bash
-# Install OpenClaw
-npm install -g openclaw
-
-# Copy kit to workers directory
-cp -r first-1000-kit ~/clawd/workers/first-1000
-
-# Start the agent
-cd ~/clawd/workers/first-1000
-openclaw start
-```
-
-Then just message it naturally:
-
-- "Mine LinkedIn for people talking about AI automation"
-- "Enrich and score against my ICP"  
-- "Write outreach for A-tier leads"
-- "Load to Instantly"
-
-The agent handles the orchestration.
+Drafting and research are done by your agent with its own model and web tools, so the kit needs no LLM API key.
 
 ---
 
 ## File Structure
 
-```
+```text
 first-1000-kit/
-├── README.md              # You're here
-├── SETUP.md               # Detailed setup guide
-├── run.sh                 # Pipeline runner
-├── .env.example           # API key template
-├── brand-config.example.json  # ICP template
-├── skills/
-│   ├── linkedin-miner/
-│   ├── lead-enricher/
-│   ├── email-verifier/
-│   ├── icp-scorer/
-│   ├── outreach-writer/
-│   ├── instantly-loader/
-│   └── pre-call-research/
-├── SOUL.md                # Agent personality (for OpenClaw)
-├── AGENTS.md              # Agent instructions
-└── SPEC.md                # Full system spec
+├── SKILL.md                 # orchestrator skill (stage order, gates)
+├── CLAUDE.md / AGENTS.md    # agent guides
+├── README.md / SETUP.md
+├── run.sh                   # pipeline runner (dry run by default)
+├── doctor.sh / install.sh / uninstall.sh
+├── .env.example / brand-config.example.json
+├── lib/                     # stdlib Node modules behind every script
+├── scripts/                 # suppress.sh, purge.sh
+├── skills/<name>/           # SKILL.md + scripts/ (+ prompts/)
+├── evals/                   # offline tests, mock server, fixtures
+└── docs/                    # live smoke-test checklist
 ```
 
 ---
 
 ## Contributing
 
-This is open source. PRs welcome.
+PRs welcome. Keep it stdlib (bash + Node ≥ 20), keep `./evals/run.sh` green and offline, and keep every paid or sending step behind its gate.
 
-Ideas for contribution:
-- Additional lead sources (Twitter/X, Reddit, etc.)
-- More email providers (Lemlist, Apollo sequences)
-- Better scoring models
-- UI/dashboard
+Ideas: more lead sources, more sending tools, better scoring, a review UI.
 
 ---
 
 ## License
 
-MIT License. Use it, fork it, build on it.
+MIT. Use it, fork it, build on it.
 
 ---
 
@@ -234,12 +163,8 @@ MIT License. Use it, fork it, build on it.
 
 Built by [Matt Berman](https://twitter.com/themattberman).
 
-- 🐦 Twitter/X: [@themattberman](https://twitter.com/themattberman)
-- 📰 Newsletter: [Big Players](https://bigplayers.co)
-- 🏢 Agency: [Emerald Digital](https://emerald.digital)
-
-This is how bootstrapped founders compete with funded teams.
-
----
+- Twitter/X: [@themattberman](https://twitter.com/themattberman)
+- Newsletter: [Big Players](https://bigplayers.co)
+- Agency: [Emerald Digital](https://emerald.digital)
 
 *Star the repo if this helps. It tells me to keep building.*
