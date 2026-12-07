@@ -11,6 +11,7 @@ For Codex and any other agent that reads `AGENTS.md`. Claude Code reads `CLAUDE.
 ## Approval gates
 
 **Always ask first (they spend money or send email):**
+- Using the LinkedIn source at all (opt-in: show the terms note in `skills/linkedin-miner/SKILL.md`; live runs need `--linkedin-opt-in`, which only the user can agree to). The default lead sources are the user's own CSV (`lead-import`) and `icp-prospector`.
 - Any script with `--live`: mining, profile lookups, email finding, verification, headless research. Run it dry first and show the estimate.
 - Loading to Instantly. Show drafts + lint result + the `load.sh` dry-run summary; only after an explicit yes use `--confirm --yes-i-reviewed <sha256>`.
 - Changing the ICP, sender, claims allowlist or suppression list.

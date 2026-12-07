@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # First 1000 Kit — pipeline runner.
-#   mine -> profile-enrich -> enrich -> verify -> score -> draft (template) -> lint
+#   leads (CSV import | opt-in LinkedIn mining) -> profile-enrich -> enrich -> verify -> score -> draft (template) -> lint
 # Dry run by default: paid stages print estimates and spend nothing. It never uploads or sends:
 # loading is a separate, gated command printed at the end.
 # Compatible with macOS bash 3.2.
@@ -11,7 +11,9 @@ SK="$ROOT/skills"
 
 usage() {
   cat <<'USAGE'
-Usage: ./run.sh [options] "<topic>" [max_posts]
+Usage: ./run.sh [options] --csv <leads.csv>                       # primary: your list or ICP-search results
+       ./run.sh [options] --source linkedin "<topic>" [max_posts]  # opt-in: LinkedIn commenters
+       ./run.sh [options] "<topic>" [max_posts]                    # same as --source linkedin
 
 Modes (pick one; default --dry-run):
   --dry-run            estimates only for paid stages; local stages (score, draft, lint) still run
@@ -19,8 +21,14 @@ Modes (pick one; default --dry-run):
   --fixture            run against the local mock server (evals only; needs F1K_OFFLINE=1 and
                        every F1K_*_BASE pointing at 127.0.0.1/localhost)
 
+Lead sources:
+  --csv FILE             import a CSV/JSON list (CRM export, event list, icp-prospector output)
+  --source linkedin      mine commenters on recent LinkedIn posts (opt-in; read the README terms note)
+  --linkedin-opt-in      required with --live/--fixture for any LinkedIn call (mining or profiles)
+  --profile-enrich       for CSV leads with linkedin_url: also look up LinkedIn profiles (opt-in)
+
 Options:
-  --influencer <url|id>  mine one person's recent posts instead of a topic search
+  --influencer <url|id>  LinkedIn: mine one person's recent posts instead of a topic search
   --config FILE          brand config (default ./brand-config.json)
   --out DIR              run directory (default ./output/<run-id>)
   --allow-domain-guess   let Hunter look up a company's domain by name (extra credits)
@@ -36,6 +44,10 @@ USAGE
 die() { echo "ERROR: $1" >&2; exit "${2:-1}"; }
 
 MODE="dry"
+SOURCE=""
+CSV=""
+OPTIN=""
+PROFILE=""
 QUERY=""
 MAX_POSTS=""
 INFLUENCER=""
@@ -50,6 +62,10 @@ while [ $# -gt 0 ]; do
     --dry-run) MODE="dry"; shift ;;
     --live) MODE="live"; shift ;;
     --fixture) MODE="fixture"; shift ;;
+    --csv) CSV="${2:-}"; SOURCE="csv"; shift 2 ;;
+    --source) SOURCE="${2:-}"; shift 2 ;;
+    --linkedin-opt-in) OPTIN="--linkedin-opt-in"; shift ;;
+    --profile-enrich) PROFILE="1"; shift ;;
     --influencer) INFLUENCER="${2:-}"; shift 2 ;;
     --config) CONFIG="${2:-}"; shift 2 ;;
     --out) OUT="${2:-}"; shift 2 ;;
@@ -67,7 +83,18 @@ while [ $# -gt 0 ]; do
 done
 MAX_POSTS="${MAX_POSTS:-10}"
 case "$MAX_POSTS" in ''|*[!0-9]*) die "max_posts must be a number" 2 ;; esac
-[ -n "$QUERY" ] || [ -n "$INFLUENCER" ] || { usage >&2; die "give a topic or --influencer" 2; }
+if [ -z "$SOURCE" ]; then
+  if [ -n "$QUERY" ] || [ -n "$INFLUENCER" ]; then SOURCE="linkedin"; else usage >&2; die "give --csv <file> (or, opt-in, a LinkedIn topic)" 2; fi
+fi
+case "$SOURCE" in
+  csv) [ -n "$CSV" ] || die "--source csv needs --csv <file>" 2; [ -f "$CSV" ] || die "not found: $CSV" 2 ;;
+  linkedin) [ -n "$QUERY" ] || [ -n "$INFLUENCER" ] || die "--source linkedin needs a topic or --influencer" 2 ;;
+  *) die "--source must be csv or linkedin" 2 ;;
+esac
+if [ "$SOURCE" = "linkedin" ]; then PROFILE="1"; fi
+if [ "$MODE" != "dry" ] && [ -n "$PROFILE" ] && [ -z "$OPTIN" ] && [ "${F1K_LINKEDIN_OPT_IN:-}" != "1" ]; then
+  die "the LinkedIn source is opt-in: add --linkedin-opt-in after the user accepts the LinkedIn terms risk (README, 'Data Sources, Terms and Compliance')" 3
+fi
 
 command -v node >/dev/null 2>&1 || die "node (>= 20) is required"
 command -v jq >/dev/null 2>&1 || die "jq is required"
@@ -117,17 +144,29 @@ count() { jq '(.leads // .drafts // []) | length' "$OUT/$1"; }
 
 echo "First 1000 Kit — mode: $MODE — output: $OUT" >&2
 
-banner "1/7 mine LinkedIn commenters"
-if [ -n "$INFLUENCER" ]; then
-  "$SK/linkedin-miner/scripts/mine.sh" --influencer "$INFLUENCER" "$MAX_POSTS" $LIVE --out "$OUT/01-leads.json"
+if [ "$SOURCE" = "csv" ]; then
+  banner "1/7 import leads from $CSV"
+  "$SK/lead-import/scripts/import.sh" "$CSV" --out "$OUT/01-leads.json"
+  record import 01-leads.json ""
 else
-  "$SK/linkedin-miner/scripts/mine.sh" "$QUERY" "$MAX_POSTS" $LIVE --out "$OUT/01-leads.json"
+  banner "1/7 mine LinkedIn commenters (opt-in source)"
+  if [ -n "$INFLUENCER" ]; then
+    "$SK/linkedin-miner/scripts/mine.sh" --influencer "$INFLUENCER" "$MAX_POSTS" $LIVE $OPTIN --out "$OUT/01-leads.json"
+  else
+    "$SK/linkedin-miner/scripts/mine.sh" "$QUERY" "$MAX_POSTS" $LIVE $OPTIN --out "$OUT/01-leads.json"
+  fi
+  record mine 01-leads.json rapidapi
 fi
-record mine 01-leads.json rapidapi
 
-banner "2/7 profile enrichment"
-"$SK/lead-enricher/scripts/profile-enrich.sh" "$OUT/01-leads.json" $LIVE --out "$OUT/02-profiles.json"
-record profile-enrich 02-profiles.json rapidapi
+if [ -n "$PROFILE" ]; then
+  banner "2/7 LinkedIn profile enrichment (opt-in)"
+  "$SK/lead-enricher/scripts/profile-enrich.sh" "$OUT/01-leads.json" $LIVE $OPTIN --out "$OUT/02-profiles.json"
+  record profile-enrich 02-profiles.json rapidapi
+else
+  banner "2/7 LinkedIn profile enrichment: skipped (opt-in; pass --profile-enrich --linkedin-opt-in)"
+  cp "$OUT/01-leads.json" "$OUT/02-profiles.json"
+  record profile-enrich 02-profiles.json "" "skipped"
+fi
 
 banner "3/7 email enrichment"
 "$SK/lead-enricher/scripts/enrich.sh" "$OUT/02-profiles.json" $LIVE $DOMAIN_GUESS --out "$OUT/03-enriched.json"
@@ -152,14 +191,14 @@ LINT="FAIL"
 if "$SK/outreach-writer/scripts/lint-emails.sh" "$OUT/06-drafts.json" --config "$CONFIG" --report "$OUT/lint-report.json"; then LINT="PASS"; fi
 record lint lint-report.json "" "$LINT"
 
-node "$ROOT/lib/manifest.mjs" "$OUT" "$TSV" "mode=$MODE" "source=linkedin" "started_at=$STARTED"
+node "$ROOT/lib/manifest.mjs" "$OUT" "$TSV" "mode=$MODE" "source=$SOURCE" "started_at=$STARTED"
 rm -f "$TSV"
 
 SHA="$(node -e 'const c=require("crypto"),f=require("fs");process.stdout.write(c.createHash("sha256").update(f.readFileSync(process.argv[1])).digest("hex"))' "$OUT/06-drafts.json")"
 cat >&2 <<EOF
 
 ━━ Summary ($MODE)
-  leads mined:     $(count 01-leads.json)
+  leads:           $(count 01-leads.json) (source: $SOURCE)
   with email:      $(jq '[.leads[] | select(.email != null)] | length' "$OUT/03-enriched.json")
   safe to send:    $(jq '[.leads[] | select(.safe_to_send == true)] | length' "$OUT/04-verified.json")
   tiers A/B/C/D:   $(jq -r '.meta.score | "\(.tier_a)/\(.tier_b)/\(.tier_c)/\(.tier_d) (excluded \(.excluded))"' "$OUT/05-scored.json")

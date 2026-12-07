@@ -7,7 +7,7 @@ record the result here. Do not upload leads or send email as part of this test.
 
 | Provider | Call | Cost | Date | Result | Notes |
 |---|---|---|---|---|---|
-| RapidAPI LinkedIn provider | `mine.sh "<topic>" 1 --live` (1 search + 1 comments call) | ~2 calls | — | not run | Confirms host/endpoints still exist (`F1K_RAPIDAPI_HOST`). |
+| RapidAPI LinkedIn provider | `mine.sh "<topic>" 1 --live --linkedin-opt-in` (only if you use the LinkedIn source; 1 search + 1 comments call) | ~2 calls | — | not run | Confirms host/endpoints still exist (`F1K_RAPIDAPI_HOST`). |
 | Hunter | `enrich.sh` on 1 lead with a known domain, `--live` | 1 credit | — | not run | Confirms `X-API-KEY` header auth. |
 | Hunter | `verify.sh --email <known address> --live` | 1 credit | — | not run | |
 | Instantly v2 | `campaigns.sh` (`GET /api/v2/campaigns`) | free | — | not run | Read-only. No lead upload. |

@@ -13,10 +13,10 @@ Plain `SKILL.md` skills plus small bash/Node scripts. Works with any agent that 
 ## What It Does
 
 ```text
-Warm leads → Enrich → Verify → Score (ICP) → Signals → Draft → Lint → Load to Instantly
+Your list / ICP search → Enrich → Verify → Score (ICP) → Signals → Draft → Lint → Load to Instantly
 ```
 
-1. **Find** people already talking about your space (commenters on recent LinkedIn posts in your niche)
+1. **Start** from your own list (CRM export, event attendees, signups) or let your agent find ICP-fit companies on the open web, each with a source link. Mining LinkedIn commenters is an opt-in extra (see [terms](#data-sources-terms-and-compliance-read-before-sending)).
 2. **Enrich** them with company details and work emails (Hunter, optional Apollo)
 3. **Verify** every address before it can be sent to (fail closed)
 4. **Score** them against *your* ICP from `brand-config.json` (A/B/C/D tiers)
@@ -52,10 +52,12 @@ cp .env.example .env         # keys are only needed for --live runs
 cp brand-config.example.json brand-config.json   # fill in sender, ICP, offer, claims
 ./doctor.sh                  # checks tools, exec bits, config; never prints keys
 ./evals/run.sh               # offline test suite: local mocks, no keys, no spend
-./run.sh --dry-run "AI marketing automation" 10  # estimates only, nothing spent or sent
+./run.sh --dry-run --csv examples/leads.example.csv   # estimates only, nothing spent or sent
 ```
 
-Then ask your agent: *"Find leads for AI marketing automation, 10 posts"*. It runs the dry run, shows you the estimate, and goes live only when you say so.
+Then ask your agent: *"Import my leads.csv and draft outreach"* or *"Find 25 companies that match my ICP"*. It runs the dry run, shows you the estimate, and goes live only when you say so.
+
+Opt-in LinkedIn source (read the terms note first): `./run.sh --dry-run --source linkedin "AI marketing automation" 10`, and add `--linkedin-opt-in` to the `--live` run.
 
 Requirements: bash (macOS 3.2+ is fine), Node ≥ 20, jq. See [SETUP.md](SETUP.md) for keys, Instantly setup and warm-up.
 
@@ -65,7 +67,9 @@ Requirements: bash (macOS 3.2+ is fine), Node ≥ 20, jq. See [SETUP.md](SETUP.m
 
 | Skill | What it does | Spends? |
 |---|---|---|
-| `linkedin-miner` | Commenters on recent LinkedIn posts in your niche | RapidAPI credits |
+| `lead-import` | Imports your CSV/JSON list (CRM, events, signups); the default start | free |
+| `icp-prospector` | Agent web search for ICP-fit companies → CSV with a source URL per row | free |
+| `linkedin-miner` (opt-in) | Commenters on recent LinkedIn posts in your niche; needs `--linkedin-opt-in` | RapidAPI credits |
 | `lead-enricher` | Profile details + work emails (Hunter, optional Apollo) | credits |
 | `email-verifier` | Verifies emails; only `valid` is safe to send | Hunter credits |
 | `icp-scorer` | 0–100 score and A/B/C/D tier from your ICP | free |
@@ -83,6 +87,7 @@ The root [`SKILL.md`](SKILL.md) orchestrates them. Each skill also runs standalo
 
 | Step | What happens without approval | What needs your explicit OK |
 |---|---|---|
+| LinkedIn mining or profile lookups | Dry run prints the terms notice | `--live --linkedin-opt-in` (or `F1K_LINKEDIN_OPT_IN=1`) |
 | Mining, enrichment, verification, headless research | Prints "dry run: would spend N calls" and stops | Re-running with `--live` |
 | Scoring, signals merge, drafting, lint | Runs | — |
 | Loading to Instantly | Dry run: shows what would upload and which gates pass | `--confirm --yes-i-reviewed <sha256 of the drafts>`, only after a passing lint on that exact file |
@@ -95,7 +100,8 @@ Suppressed contacts (`suppression.csv`), unverified emails and anything over `--
 
 *Not legal advice. You are responsible for how you use this kit.*
 
-- **LinkedIn.** The LinkedIn miner uses an unofficial third-party data API. Automated collection of LinkedIn data conflicts with LinkedIn's User Agreement, LinkedIn takes legal action against scrapers, and providers can vanish overnight. Whether to use it is your call. Never use tools that need your LinkedIn session cookies: that puts your own account at risk. The kit collects commenters only, stores comment text capped at 280 characters, and skips profile history unless you ask for it.
+- **Lead sources.** The default sources are your own lists of people you have a reason to contact and companies your agent finds on public web pages (every row keeps its `source_url`). Don't import purchased lists of personal emails.
+- **LinkedIn (opt-in).** The LinkedIn miner and profile lookups are off unless you pass `--linkedin-opt-in`. They use an unofficial third-party data API. Automated collection of LinkedIn data conflicts with LinkedIn's User Agreement, LinkedIn takes legal action against scrapers, and providers can vanish overnight. Whether to use it is your call. Never use tools that need your LinkedIn session cookies: that puts your own account at risk. The kit collects commenters only, stores comment text capped at 280 characters, and skips profile history unless you ask for it.
 - **CAN-SPAM (US), including B2B.** Every commercial email needs a working opt-out and your valid physical postal address, honest subject lines, and opt-outs honored within 10 business days. The lint gate refuses drafts without the opt-out line and address; `suppress.sh` records opt-outs.
 - **GDPR / UK GDPR / Swiss FADP / CASL.** Emailing people in the EU, EEA, UK, Switzerland or Canada needs a lawful basis (and, under GDPR, telling people where you got their data within a month); Canada's CASL is stricter still. Those regions are excluded by default (`exclude_regions` in `brand-config.json`). Only remove them after your own review.
 - **Data retention.** Lead data lives in `output/<run>/` (gitignored). `./scripts/purge.sh` deletes runs older than `retention_days` (default 30).
@@ -118,7 +124,7 @@ Monthly list prices as of December 2026. Prices change; check each vendor's pric
 |---|---|---|---|
 | Instantly Outreach, Growth plan | Yes, to send | $47 | 5,000 emails and 1,000 uploaded contacts per month. All plans include API access. |
 | Hunter, Starter plan | Yes, past testing | $49 (about $34 billed annually) | The free plan (about 50 credits/month) covers a test run. Finding and verifying both use credits. |
-| LinkedIn data provider (RapidAPI) | For the LinkedIn source | Not verified; varies by plan | Re-check the listing before relying on it (see `docs/live-smoke.md`). |
+| LinkedIn data provider (RapidAPI) | Only if you opt in to the LinkedIn source | Not verified; varies by plan | Re-check the listing before relying on it (see `docs/live-smoke.md`). |
 | Sending inboxes + secondary domains | Yes, for deliverability | About $20–30 | For example 2–3 Google Workspace or Microsoft 365 mailboxes plus domains. Never cold-email from your primary domain. |
 | Your agent (Claude Code, Codex, …) | Yes, runs the skills and drafts | Your existing plan | No separate LLM API key is needed. |
 | Apollo | Optional | $0+ | Email lookup through the API may need a paid plan. |

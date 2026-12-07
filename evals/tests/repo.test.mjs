@@ -120,7 +120,7 @@ test('.env.example lists exactly the keys the scripts read', () => {
 
 test('skills: valid frontmatter, name matches folder, gates stated', () => {
   const dirs = fs.readdirSync(path.join(ROOT, 'skills')).filter((d) => fs.existsSync(path.join(ROOT, 'skills', d, 'SKILL.md')));
-  assert.ok(dirs.length >= 9, `expected at least 9 skills, found ${dirs.length}`);
+  assert.ok(dirs.length >= 11, `expected at least 11 skills, found ${dirs.length}`);
   for (const f of ['SKILL.md', ...dirs.map((d) => `skills/${d}/SKILL.md`)]) {
     const md = read(f);
     const fm = md.match(/^---\n([\s\S]*?)\n---\n/);

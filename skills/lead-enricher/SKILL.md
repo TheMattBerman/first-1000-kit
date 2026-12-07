@@ -7,18 +7,19 @@ description: "Add profile details and find work emails for leads: LinkedIn profi
 
 Two scripts, run in order:
 
-1. `profile-enrich.sh` — for leads with a `linkedin_url`: title, company, `company_domain`, company size, industry, location (1 provider call per lead). Experiences/skills only with `--full-profile`. Personal emails from profiles are not kept.
+1. `profile-enrich.sh` (opt-in LinkedIn source; skip it for CSV leads unless the user opts in) — for leads with a `linkedin_url`: title, company, `company_domain`, company size, industry, location (1 provider call per lead). Experiences/skills only with `--full-profile`. Personal emails from profiles are not kept.
 2. `enrich.sh` — for leads without an email: Hunter email-finder on `company_domain` (1 credit per lookup). Optional Apollo fallback.
 
 ## Gates
 
+- `profile-enrich.sh --live` needs `--linkedin-opt-in` (see `skills/linkedin-miner/SKILL.md` for the terms note); without it, it exits 3.
 - Run each script without `--live` first; show the estimate (calls/credits) and wait for a yes.
 - Suppressed emails/domains (`suppression.csv`) are skipped before any paid call.
 
 ## Invocation
 
 ```bash
-./skills/lead-enricher/scripts/profile-enrich.sh output/<run>/01-leads.json --live --out output/<run>/02-profiles.json
+./skills/lead-enricher/scripts/profile-enrich.sh output/<run>/01-leads.json --live --linkedin-opt-in --out output/<run>/02-profiles.json
 ./skills/lead-enricher/scripts/enrich.sh output/<run>/02-profiles.json --live --out output/<run>/03-enriched.json
 ```
 

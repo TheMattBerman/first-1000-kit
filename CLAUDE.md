@@ -15,8 +15,9 @@ One run = one directory `output/<run-id>/`. Every stage reads a file and writes 
 ```bash
 ./doctor.sh                       # environment check (never prints key values)
 ./evals/run.sh                    # offline eval suite: local mock server, no keys, no spend
-./run.sh --dry-run "topic" 10     # whole pipeline, estimates only for paid stages
-./run.sh --live "topic" 10        # real providers — only after the user approves the estimate
+./run.sh --dry-run --csv leads.csv   # whole pipeline, estimates only for paid stages
+./run.sh --live --csv leads.csv      # real providers — only after the user approves the estimate
+./run.sh --dry-run --source linkedin "topic" 10   # opt-in source; --live also needs --linkedin-opt-in
 ./skills/outreach-writer/scripts/lint-emails.sh output/<run>/06-drafts.json
 ./skills/instantly-loader/scripts/load.sh output/<run>/06-drafts.json --campaign-id <id>   # dry run
 ./scripts/suppress.sh someone@example.com --reason "replied no"
@@ -29,8 +30,9 @@ Every script: `script <in.json|-> [--out FILE] [flags]`. JSON on stdout (or `--o
 
 | Stage | Script | In → Out | Paid | Notes |
 |---|---|---|---|---|
-| mine | `skills/linkedin-miner/scripts/mine.sh "<topic>" [max_posts]` | — → `01-leads.json` | RapidAPI | commenters only; `--influencer <url|id>` |
-| profile | `skills/lead-enricher/scripts/profile-enrich.sh` | → `02-profiles.json` | RapidAPI | adds title/company/company_domain/size/location |
+| import (default) | `skills/lead-import/scripts/import.sh <file.csv|json>` | — → `01-leads.json` | — | header aliases, suppression, dedupe; `--source icp-search` requires `source_url` per row |
+| mine (opt-in) | `skills/linkedin-miner/scripts/mine.sh "<topic>" [max_posts]` | — → `01-leads.json` | RapidAPI | commenters only; `--influencer <url|id>`; live needs `--linkedin-opt-in` (else exit 3) |
+| profile (opt-in) | `skills/lead-enricher/scripts/profile-enrich.sh` | → `02-profiles.json` | RapidAPI | adds title/company/company_domain/size/location; live needs `--linkedin-opt-in`. `run.sh --csv` skips it unless `--profile-enrich` |
 | enrich | `skills/lead-enricher/scripts/enrich.sh` | → `03-enriched.json` | Hunter (+Apollo) | uses `company_domain`; `--allow-domain-guess` for Hunter domain-search |
 | verify | `skills/email-verifier/scripts/verify.sh` | → `04-verified.json` | Hunter | fail closed: only `valid` is `safe_to_send` (`--allow-accept-all`) |
 | score | `skills/icp-scorer/scripts/score.sh` | → `05-scored.json` | — | title 25, industry 20, size 20, keywords 15, engagement 10, signals 10 |

@@ -1,6 +1,6 @@
 ---
 name: first-1000-kit
-description: "Outbound GTM pipeline for founders: find warm B2B leads, enrich and verify work emails, score them against the user's ICP, draft compliant cold emails, and load approved drafts into an existing Instantly campaign. Use for 'find leads for…', 'run the outbound pipeline', 'score these leads', 'write outreach for A-tier', 'load to Instantly', or 'prep me for a call with…'. Every paid lookup needs the user's approval, and nothing is sent without lint + explicit confirmation."
+description: "Outbound GTM pipeline for founders: import the user's lead list or find ICP-fit companies on the web (LinkedIn commenters only as an opt-in), enrich and verify work emails, score them against the user's ICP, draft compliant cold emails, and load approved drafts into an existing Instantly campaign. Use for 'import my leads', 'find companies that match my ICP', 'run the outbound pipeline', 'score these leads', 'write outreach for A-tier', 'load to Instantly', or 'prep me for a call with…'. Every paid lookup needs the user's approval, and nothing is sent without lint + explicit confirmation."
 compatibility: "Requires bash, Node >= 20 and jq. Provider keys (Hunter, Instantly, optional RapidAPI/Apollo/Perplexity) only for --live runs."
 ---
 
@@ -19,8 +19,10 @@ Read `CLAUDE.md` for the stage contracts, file layout and rules. Each stage is a
 | # | Skill | Script | Spends? |
 |---|---|---|---|
 | 0 | `competitor-ads` (optional) | agent + StealAds connector → `competitor-ads-merge.sh` | StealAds allowance (approval) |
-| 1 | `linkedin-miner` | `skills/linkedin-miner/scripts/mine.sh` | yes (RapidAPI) |
-| 2 | `lead-enricher` | `skills/lead-enricher/scripts/profile-enrich.sh` | yes (RapidAPI) |
+| 1 | `lead-import` (default) | `skills/lead-import/scripts/import.sh <file.csv>` | no |
+| 1 | `icp-prospector` | your web search → CSV with `source_url` → `import.sh --source icp-search` | no |
+| 1 | `linkedin-miner` (opt-in) | `skills/linkedin-miner/scripts/mine.sh` | yes (RapidAPI) |
+| 2 | `lead-enricher` (LinkedIn leads, opt-in) | `skills/lead-enricher/scripts/profile-enrich.sh` | yes (RapidAPI) |
 | 3 | `lead-enricher` | `skills/lead-enricher/scripts/enrich.sh` | yes (Hunter, Apollo) |
 | 4 | `email-verifier` | `skills/email-verifier/scripts/verify.sh` | yes (Hunter) |
 | 5 | `icp-scorer` | `skills/icp-scorer/scripts/score.sh` | no |
@@ -29,7 +31,9 @@ Read `CLAUDE.md` for the stage contracts, file layout and rules. Each stage is a
 | 8 | `outreach-writer` | `skills/outreach-writer/scripts/lint-emails.sh` | no |
 | 9 | `instantly-loader` | `skills/instantly-loader/scripts/load.sh` | sends email |
 
-`./run.sh` chains 1–8 in one go (dry run by default).
+`./run.sh --csv <file>` chains 1–8 in one go (dry run by default). Ask the user where their leads come from: their own list first, then `icp-prospector`.
+
+**LinkedIn is opt-in.** Only use `linkedin-miner` or profile lookups if the user asks for it after you have shown them the terms note in `skills/linkedin-miner/SKILL.md`. Live runs need `--linkedin-opt-in`; never add that flag on your own.
 
 ## Approval gates
 

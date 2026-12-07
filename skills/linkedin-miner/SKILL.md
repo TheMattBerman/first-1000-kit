@@ -1,6 +1,6 @@
 ---
 name: linkedin-miner
-description: "Find people who commented on recent LinkedIn posts about a topic (or on one person's posts) via a third-party LinkedIn data provider on RapidAPI. Use when the user asks to mine LinkedIn engagement for warm leads. Commenters only. Spends provider credits and conflicts with LinkedIn's terms, so it needs the user's informed approval."
+description: "Opt-in lead source. Find people who commented on recent LinkedIn posts about a topic (or on one person's posts) via a third-party LinkedIn data provider on RapidAPI. Use only when the user explicitly asks to mine LinkedIn engagement and has accepted the terms risk; the default sources are lead-import and icp-prospector. Commenters only. Spends provider credits and conflicts with LinkedIn's terms, so it needs the user's informed approval."
 ---
 
 # LinkedIn Miner
@@ -13,7 +13,8 @@ This skill uses an unofficial, third-party LinkedIn data API. Automated collecti
 
 ## Gates
 
-- Tell the user about the terms risk above the first time, and get their OK to use this source.
+- Off by default. Tell the user about the terms risk above, and get their OK to use this source. Live runs need `--linkedin-opt-in` (or `F1K_LINKEDIN_OPT_IN=1`); without it `--live` exits 3. Never add the flag on your own.
+- Prefer `lead-import` (the user's own list) or `icp-prospector` first.
 - Run without `--live` first and show the estimate (1 post lookup + up to N comment pulls). Run `--live` only after a yes.
 
 ## Invocation
@@ -22,9 +23,9 @@ This skill uses an unofficial, third-party LinkedIn data API. Automated collecti
 # estimate only
 ./skills/linkedin-miner/scripts/mine.sh "AI marketing automation" 10
 # after approval
-./skills/linkedin-miner/scripts/mine.sh "AI marketing automation" 10 --live --out output/<run>/01-leads.json
+./skills/linkedin-miner/scripts/mine.sh "AI marketing automation" 10 --live --linkedin-opt-in --out output/<run>/01-leads.json
 # one person's recent posts (profile URL or public id, not a URN)
-./skills/linkedin-miner/scripts/mine.sh --influencer jane-doe 5 --live --out output/<run>/01-leads.json
+./skills/linkedin-miner/scripts/mine.sh --influencer jane-doe 5 --live --linkedin-opt-in --out output/<run>/01-leads.json
 ```
 
 Options: `--date-posted past-24h|past-week|past-month` (default `past-week`).

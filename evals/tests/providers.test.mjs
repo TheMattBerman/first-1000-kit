@@ -17,8 +17,8 @@ test('offline-guard: every live script exits 97 on a real base URL before any re
   const realEnv = baseEnv(null, { APOLLO_API_KEY: 'test-key' }); // no mock bases -> real hosts
   const before = mock.log.length;
   const cases = [
-    [SCRIPTS.mine, ['topic', '1', '--live']],
-    [SCRIPTS.profile, [leads, '--live']],
+    [SCRIPTS.mine, ['topic', '1', '--live', '--linkedin-opt-in']],
+    [SCRIPTS.profile, [leads, '--live', '--linkedin-opt-in']],
     [SCRIPTS.enrich, [writeJson(path.join(dir, 'noemail.json'), { leads: [{ name: 'Jane Doe', company_domain: 'acme.io' }] }), '--live']],
     [SCRIPTS.verify, [leads, '--live']],
     [SCRIPTS.research, [leads, '--live']],
@@ -45,7 +45,7 @@ test('offline-guard: every live script exits 97 on a real base URL before any re
 test('mine-json-escaping: quotes and backslashes produce a valid JSON body', async () => {
   const dir = tmpdir();
   const q = 'say "hello" \\ and \\"goodbye\\"';
-  const r = await run(SCRIPTS.mine, [q, '1', '--live', '--out', path.join(dir, 'o.json')], { env: baseEnv(mock) });
+  const r = await run(SCRIPTS.mine, [q, '1', '--live', '--linkedin-opt-in', '--out', path.join(dir, 'o.json')], { env: baseEnv(mock) });
   assert.equal(r.code, 0, r.stderr);
   const req = mock.log.filter((e) => e.service === 'rapidapi' && e.path === '/search-posts').pop();
   assert.ok(req.raw_body_valid_json);
@@ -56,7 +56,7 @@ test('mine-json-escaping: quotes and backslashes produce a valid JSON body', asy
 test('mine-zero-posts: empty search gives {"leads":[]} and exit 0', async () => {
   const dir = tmpdir();
   const out = path.join(dir, 'o.json');
-  const r = await run(SCRIPTS.mine, ['nothing here', '5', '--live', '--out', out], { env: baseEnv(mock) });
+  const r = await run(SCRIPTS.mine, ['nothing here', '5', '--live', '--linkedin-opt-in', '--out', out], { env: baseEnv(mock) });
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(readJson(out).leads, []);
 });
@@ -64,7 +64,7 @@ test('mine-zero-posts: empty search gives {"leads":[]} and exit 0', async () => 
 test('mine: commenters only, deduped; reactions are never requested', async () => {
   const dir = tmpdir();
   const out = path.join(dir, 'o.json');
-  const r = await run(SCRIPTS.mine, ['marketing reporting', '2', '--live', '--out', out], { env: baseEnv(mock) });
+  const r = await run(SCRIPTS.mine, ['marketing reporting', '2', '--live', '--linkedin-opt-in', '--out', out], { env: baseEnv(mock) });
   assert.equal(r.code, 0, r.stderr);
   const leads = readJson(out).leads;
   assert.equal(leads.length, 4);
@@ -74,10 +74,10 @@ test('mine: commenters only, deduped; reactions are never requested', async () =
 });
 
 test('mine: --influencer rejects URNs and accepts a public id', async () => {
-  const bad = await run(SCRIPTS.mine, ['--influencer', 'urn:li:person:123', '--live'], { env: baseEnv(mock) });
+  const bad = await run(SCRIPTS.mine, ['--influencer', 'urn:li:person:123', '--live', '--linkedin-opt-in'], { env: baseEnv(mock) });
   assert.equal(bad.code, 2);
   const dir = tmpdir();
-  const ok = await run(SCRIPTS.mine, ['--influencer', 'jane-doe', '1', '--live', '--out', path.join(dir, 'o.json')], { env: baseEnv(mock) });
+  const ok = await run(SCRIPTS.mine, ['--influencer', 'jane-doe', '1', '--live', '--linkedin-opt-in', '--out', path.join(dir, 'o.json')], { env: baseEnv(mock) });
   assert.equal(ok.code, 0, ok.stderr);
   const req = mock.log.filter((e) => e.path === '/get-profile-posts').pop();
   assert.equal(req.query.linkedin_url, 'https://www.linkedin.com/in/jane-doe/');
@@ -100,7 +100,7 @@ test('missing key in live mode is an error, never a pass-through', async () => {
   const leads = leadsFile(dir, [{ name: 'A B', email: 'valid@acme.io', company_domain: 'acme.io' }]);
   for (const [s, key] of [[SCRIPTS.verify, 'HUNTER_API_KEY'], [SCRIPTS.enrich, 'HUNTER_API_KEY'], [SCRIPTS.mine, 'RAPIDAPI_KEY']]) {
     const env = baseEnv(mock, { [key]: undefined });
-    const args = s === SCRIPTS.mine ? ['topic', '1', '--live'] : [leads, '--live'];
+    const args = s === SCRIPTS.mine ? ['topic', '1', '--live', '--linkedin-opt-in'] : [leads, '--live'];
     const r = await run(s, args, { env });
     assert.notEqual(r.code, 0, `${s} must fail without ${key}`);
     assert.match(r.stderr, new RegExp(key));
@@ -111,7 +111,7 @@ test('profile-enrich: minimal fields by default, no personal email, experiences 
   const dir = tmpdir();
   const leads = leadsFile(dir, [{ name: 'Jane Doe', linkedin_url: 'https://www.linkedin.com/in/jane-doe' }, { name: 'Ghost', linkedin_url: 'https://www.linkedin.com/in/ghost' }]);
   const out = path.join(dir, 'o.json');
-  const r = await run(SCRIPTS.profile, [leads, '--live', '--out', out], { env: baseEnv(mock) });
+  const r = await run(SCRIPTS.profile, [leads, '--live', '--linkedin-opt-in', '--out', out], { env: baseEnv(mock) });
   assert.equal(r.code, 0, r.stderr);
   const [jane, ghost] = readJson(out).leads;
   assert.equal(jane.company_domain, 'acme-analytics.io');
@@ -120,7 +120,7 @@ test('profile-enrich: minimal fields by default, no personal email, experiences 
   assert.equal(ghost.profile_enriched, false);
   const req = mock.log.filter((e) => e.path === '/get-linkedin-profile').pop();
   assert.ok(req.query.linkedin_url.startsWith('https://www.linkedin.com/in/'));
-  const full = await run(SCRIPTS.profile, [leads, '--live', '--full-profile', '--out', out], { env: baseEnv(mock) });
+  const full = await run(SCRIPTS.profile, [leads, '--live', '--linkedin-opt-in', '--full-profile', '--out', out], { env: baseEnv(mock) });
   assert.equal(full.code, 0);
   assert.ok(Array.isArray(readJson(out).leads[0].experiences));
 });

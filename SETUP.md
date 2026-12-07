@@ -77,8 +77,10 @@ Do this in Instantly; the kit never creates campaigns or touches sending account
 ## Step 5: Dry run
 
 ```bash
-./run.sh --dry-run "AI marketing automation" 10
+./run.sh --dry-run --csv examples/leads.example.csv     # or your own CSV export
 ```
+
+No list yet? Ask your agent to run `icp-prospector` ("find 25 companies that match my ICP"); it writes a CSV you pass to `--csv`. The LinkedIn source is opt-in: `./run.sh --dry-run --source linkedin "AI marketing automation" 10`.
 
 Prints the estimated calls per paid stage and writes `output/<run-id>/` (01–06, `lint-report.json`, `run-manifest.json`). Nothing is spent or sent.
 
@@ -89,7 +91,9 @@ Prints the estimated calls per paid stage and writes `output/<run-id>/` (01–06
 Approve the estimate, then:
 
 ```bash
-./run.sh --live "AI marketing automation" 10
+./run.sh --live --csv your-leads.csv
+# opt-in LinkedIn source, only after reading the README terms note:
+# ./run.sh --live --source linkedin --linkedin-opt-in "AI marketing automation" 10
 ```
 
 Review the results:

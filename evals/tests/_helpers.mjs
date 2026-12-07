@@ -13,6 +13,7 @@ export const S = (rel) => path.join(ROOT, rel);
 export { startMock };
 
 export const SCRIPTS = {
+  import: 'skills/lead-import/scripts/import.sh',
   mine: 'skills/linkedin-miner/scripts/mine.sh',
   profile: 'skills/lead-enricher/scripts/profile-enrich.sh',
   enrich: 'skills/lead-enricher/scripts/enrich.sh',

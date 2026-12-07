@@ -29,3 +29,7 @@ jobs:
         env:
           F1K_OFFLINE: "1"
         run: ./run.sh --dry-run "ai marketing automation" 5
+      - name: Dry pipeline from the example CSV (default source)
+        env:
+          F1K_OFFLINE: "1"
+        run: ./run.sh --dry-run --csv examples/leads.example.csv
