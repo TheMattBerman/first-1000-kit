@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "b1",
+      "timestamp_created": "__DAYS_AGO_10__T00:00:00Z",
+      "organization_id": "o1",
+      "bl_value": "noreply-me@blocked-corp.example",
+      "is_domain": false
+    },
+    {
+      "id": "b2",
+      "timestamp_created": "__DAYS_AGO_5__T00:00:00Z",
+      "organization_id": "o1",
+      "bl_value": "competitor.example",
+      "is_domain": true
+    }
+  ],
+  "next_starting_after": null
+}

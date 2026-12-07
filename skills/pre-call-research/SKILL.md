@@ -7,7 +7,7 @@ description: "Prepare a sourced research brief before a sales call: who the pers
 
 ## Default: agent-side
 
-1. Gather what you already have: the lead's record from `output/<run>/05-scored.json` (title, company, comment, signals) and how they came in (reply, referral).
+1. Start from the lead's record from `output/<run>/05-scored.json` (title, company, comment, signals) and how they came in (reply, referral).
 2. Research with your own web tools: company site and newsroom, recent press, job postings, the person's public talks or posts.
 3. Write the brief using `prompts/brief.md`. Every fact gets a source link; write "not found" rather than guessing.
 4. Save it as `output/<run>/briefs/<name>.md` and show it to the user.

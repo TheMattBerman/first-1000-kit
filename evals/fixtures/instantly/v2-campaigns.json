@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "camp-ok",
+      "name": "Q1 outbound",
+      "status": 1,
+      "daily_limit": 40,
+      "email_list": [
+        "a@mail.ledgerly.example",
+        "b@mail.ledgerly.example"
+      ]
+    },
+    {
+      "id": "camp-hot",
+      "name": "Too aggressive",
+      "status": 0,
+      "daily_limit": 200,
+      "email_list": [
+        "a@mail.ledgerly.example"
+      ]
+    }
+  ],
+  "next_starting_after": null
+}

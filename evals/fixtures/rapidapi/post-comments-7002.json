@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "commenter": {
+        "name": "Jane Doe",
+        "headline": "VP Marketing at Acme Analytics | AI + growth",
+        "linkedin_url": "https://www.linkedin.com/in/jane-doe/",
+        "urn": "ACoA1"
+      },
+      "text": "Agreed."
+    },
+    {
+      "commenter": {
+        "name": "Lena Mueller",
+        "headline": "Head of Growth at Nordwerk",
+        "linkedin_url": "https://www.linkedin.com/in/lena-mueller",
+        "urn": "ACoA4"
+      },
+      "text": "The automation part is easy, the change management is the hard bit."
+    }
+  ]
+}

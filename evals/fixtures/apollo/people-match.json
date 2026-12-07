@@ -1,0 +1,11 @@
+{
+  "person": {
+    "id": "p1",
+    "first_name": "x",
+    "last_name": "y",
+    "email": "x.y@apollo-match.test",
+    "email_status": "verified",
+    "title": null,
+    "organization": null
+  }
+}

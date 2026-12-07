@@ -1,0 +1,12 @@
+{
+  "data": [
+    {
+      "reactor": {
+        "name": "Should Never Appear",
+        "headline": "Reactor",
+        "linkedin_url": "https://www.linkedin.com/in/reactor-x"
+      },
+      "type": "LIKE"
+    }
+  ]
+}

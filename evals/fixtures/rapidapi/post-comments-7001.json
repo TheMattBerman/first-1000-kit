@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "commenter": {
+        "name": "Jane Doe",
+        "headline": "VP Marketing at Acme Analytics | AI + growth",
+        "linkedin_url": "https://www.linkedin.com/in/jane-doe",
+        "urn": "ACoA1"
+      },
+      "text": "We moved our weekly reporting to an automation pipeline last quarter and the biggest win was not time saved, it was that the growth team finally trusted the numbers enough to act on them. Marketing reviews got shorter and sharper."
+    },
+    {
+      "commenter": {
+        "name": "Raj Patel",
+        "headline": "Founder, Brightloop",
+        "linkedin_url": "https://www.linkedin.com/in/raj-patel",
+        "urn": "ACoA2"
+      },
+      "text": "Curious how you handled attribution across channels here."
+    },
+    {
+      "commenter": {
+        "name": "Sam Lee",
+        "headline": "Student at State University",
+        "linkedin_url": "https://www.linkedin.com/in/sam-student",
+        "urn": "ACoA3"
+      },
+      "text": "Great post!"
+    }
+  ]
+}
